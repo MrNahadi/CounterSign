@@ -6,8 +6,8 @@
 name: reconcile
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  # No schedule: hosting is moving to Cloudflare, whose Cron Triggers will run this job.
+  # Run it by hand from the Actions tab if needed.
   workflow_dispatch:
 
 permissions:

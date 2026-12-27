@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
-// PLAN.md F3: Render's free plan has no cron jobs, so GitHub Actions runs the scheduled jobs.
+// PLAN.md F3, then 27 Dec: hosting moves to Cloudflare, so these jobs only run by hand from Actions.
 // reconcile.yml does what the cron's start command did (reconcile, then sync disputes even when
 // reconcile failed, failing if either fails), every 15 minutes. smoke.yml runs the smoke test
 // daily at 06:17 UTC and on demand, at public URLs from repository variables. `problems()` lists
@@ -126,7 +126,9 @@ function reconcileProblems(workflow: Workflow, text: string): string[] {
   const found: string[] = [];
   const note = (message: string) => found.push(`reconcile: ${message}`);
   const crons = (workflow.on?.schedule ?? []).map((entry) => entry.cron);
-  if (JSON.stringify(crons) !== JSON.stringify(["*/15 * * * *"])) note(`schedule is ${crons}`);
+  // Hosting is moving to Cloudflare, whose Cron Triggers take over: no schedule here, manual only.
+  if (crons.length > 0) note(`schedule is ${crons}`);
+  if (!Object.hasOwn(workflow.on ?? {}, "workflow_dispatch")) note("cannot be run by hand");
   const job = common(workflow, note);
   if (!job) return found;
 
@@ -169,7 +171,7 @@ function smokeProblems(workflow: Workflow, text: string): string[] {
   const found: string[] = [];
   const note = (message: string) => found.push(`smoke: ${message}`);
   const crons = (workflow.on?.schedule ?? []).map((entry) => entry.cron);
-  if (JSON.stringify(crons) !== JSON.stringify(["17 6 * * *"])) note(`schedule is ${crons}`);
+  if (crons.length > 0) note(`schedule is ${crons}`);
   if (!Object.hasOwn(workflow.on ?? {}, "workflow_dispatch")) note("cannot be run by hand");
   const job = common(workflow, note);
   if (!job) return found;
@@ -249,9 +251,9 @@ describe(".github/workflows", () => {
       expect(smokeProblems(workflow, smokeText)).not.toEqual([]);
     });
 
-    it("reconcile runs on another schedule", () => {
+    it("reconcile gets a schedule back", () => {
       const workflow = reconcile();
-      workflow.on.schedule = [{ cron: "*/10 * * * *" }];
+      workflow.on.schedule = [{ cron: "*/15 * * * *" }];
       expect(reconcileProblems(workflow, reconcileText)).not.toEqual([]);
     });
 
@@ -261,9 +263,9 @@ describe(".github/workflows", () => {
       expect(smokeProblems(workflow, smokeText)).not.toEqual([]);
     });
 
-    it("smoke runs at another time", () => {
+    it("smoke gets a schedule back", () => {
       const workflow = smoke();
-      workflow.on.schedule = [{ cron: "0 6 * * *" }];
+      workflow.on.schedule = [{ cron: "17 6 * * *" }];
       expect(smokeProblems(workflow, smokeText)).not.toEqual([]);
     });
 
