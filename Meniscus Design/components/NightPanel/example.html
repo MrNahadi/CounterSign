@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>NightPanel preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo'}, h(M.NightPanel,{style:{display:'flex',flexWrap:'wrap',gap:18}}, h(M.Widget,{title:'Harbour',reading:'27°'},h('span',{style:{color:'var(--night-sun)',display:'block',marginBottom:5}},h(M.Icon,{name:'sun',size:20,stroke:2.4})),'Light wind'), h(M.Widget,{title:'Thursday',reading:'14'},h('strong',{style:{display:'block'}},'Site visit'),'09:00 to 09:45'), h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2,76px)',gap:18,alignContent:'start'}}, h(M.AppTile,{icon:'mail',label:'Mail'}), h(M.AppTile,{icon:'map',label:'Map'}), h(M.AppTile,{icon:'camera',label:'Camera'}), h(M.AppTile,{icon:'music',label:'Music'}))))
+  );
+</script>
+</body>
+</html>

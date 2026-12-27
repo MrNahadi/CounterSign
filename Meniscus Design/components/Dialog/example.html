@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Dialog preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo'},h(M.Dialog,{inline:true,title:'New project',note:'You can change all of this later',actions:[h(M.Button,{key:'a',variant:'quiet'},'Cancel'),h(M.Button,{key:'b',variant:'primary'},'Create')]},h(M.Field,{label:'Name',placeholder:'Harbour survey'}),h(M.Select,{label:'Who can see it',options:['Only me','My team','Anyone with the link'],defaultValue:'My team'})))
+  );
+</script>
+</body>
+</html>

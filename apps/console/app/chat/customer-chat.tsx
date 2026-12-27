@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Info, LoaderCircle, Send, Store, X } from "lucide-react";
+import { ArrowUp, ImagePlus, Info, Store, X } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import {
@@ -20,11 +20,12 @@ import {
   sendChat,
 } from "../../src/chat";
 import { checkPhoto, MODE_STORAGE_KEY, parseMode } from "../../src/composer";
-import { ALERT, CARD_TITLE, FIELD, FIELD_ERROR, FORM, HELP, LABEL, LINK } from "../../src/controls";
+import { button, CARD_TITLE, FIELD_ERROR, STROKE, SUPPORT } from "../../src/controls";
+import { Card, CardHeading, Field, Problem as ProblemLine, Spinner } from "../ui";
 
-// The customer's simulated chat, laid out for a phone (a 448px column on wider screens). Built
-// from Graphite's Input, Button and Spinner specs: 44px touch controls, a primary send button,
-// and replies as plain text. Shows messages and replies only, never what Resolve did.
+// The customer's simulated chat, laid out for a phone: one column at touch sizes, on any screen.
+// The shop's name sits in a glass bar and the message box in a floating glass pill, as Meniscus's
+// Toolbar and tab bar do. Shows messages and replies only, never what Resolve did.
 
 type Problem = { field: ChatField; problem: string } | null;
 
@@ -45,17 +46,6 @@ function writeChat(value: { email: string; threadId: string | null } | null) {
   }
 }
 
-function Spinner({ size = 16 }: { size?: number }) {
-  return (
-    <LoaderCircle
-      size={size}
-      strokeWidth={1.5}
-      aria-hidden="true"
-      className="shrink-0 motion-safe:animate-[spin_800ms_linear_infinite]"
-    />
-  );
-}
-
 function Entry({ entry }: { entry: ChatEntry }) {
   if (entry.kind === "customer") {
     return (
@@ -66,29 +56,25 @@ function Entry({ entry }: { entry: ChatEntry }) {
             key={photo.id}
             src={photo.src}
             alt="What you sent"
-            className="max-h-48 max-w-[75%] rounded-2xl object-cover shadow-border"
+            className="max-h-48 max-w-[75%] rounded-card object-cover"
           />
         ))}
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-component px-4 py-3 text-body-base text-primary-foreground">
-          {entry.body}
-        </p>
+        <p className="cs-bubble cs-bubble--own">{entry.body}</p>
       </li>
     );
   }
   if (entry.kind === "reply") {
     return (
-      <li className="flex flex-col items-start gap-1">
-        <span className="text-caption-lg font-medium text-secondary-foreground">Resolve</span>
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl bg-container px-4 py-3 text-body-base text-primary-foreground shadow-border">
-          {entry.text}
-        </p>
+      <li className="flex flex-col items-start gap-1.5">
+        <span className={`ml-4 ${SUPPORT}`}>Resolve</span>
+        <p className="cs-bubble">{entry.text}</p>
       </li>
     );
   }
   if (entry.kind === "working") {
     return (
-      <li className="flex items-center gap-2 text-body-sm text-secondary-foreground">
-        <span role="status" className="inline-flex items-center gap-2">
+      <li className={SUPPORT}>
+        <span role="status" className="ml-4 inline-flex items-center gap-2">
           <Spinner />
           {CHAT_WORKING}
         </span>
@@ -96,8 +82,8 @@ function Entry({ entry }: { entry: ChatEntry }) {
     );
   }
   return (
-    <li className="flex items-start gap-2 text-body-sm text-secondary-foreground">
-      <Info size={16} strokeWidth={1.5} aria-hidden="true" className="mt-0.5 shrink-0" />
+    <li className={`mx-4 flex items-start gap-2 ${SUPPORT}`}>
+      <Info size={17} strokeWidth={STROKE} aria-hidden="true" className="mt-0.5 flex-none" />
       {entry.text}
     </li>
   );
@@ -248,180 +234,145 @@ export function CustomerChat() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-page text-primary-foreground">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex flex-col gap-2 bg-page px-4 py-4 shadow-[0_1px_0_0_var(--color-border-default)]">
-          <div className="flex items-center gap-2">
-            <Store
-              size={16}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="text-secondary-foreground"
-            />
-            <h1 className={`mr-auto ${CARD_TITLE}`}>Kikapu Studio</h1>
-            {email !== null ? (
-              <button type="button" onClick={startOver} className={CHAT_CONTROLS.startOver}>
-                Start over
-              </button>
-            ) : null}
+    <div data-size="touch" className="cs-chat">
+      <header data-meniscus="bar" className="mn-bar cs-chat__bar">
+        <span className="cs-dot">
+          <Store strokeWidth={STROKE} aria-hidden="true" />
+        </span>
+        <div className="mn-bar__t">
+          <h1 className={CARD_TITLE}>Kikapu Studio</h1>
+        </div>
+        {email !== null ? (
+          <div className="mn-bar__e">
+            <button type="button" onClick={startOver} className={CHAT_CONTROLS.startOver}>
+              Start over
+            </button>
           </div>
-          <p className={HELP}>{CHAT_NOTICE}</p>
-        </header>
+        ) : null}
+      </header>
 
+      <main className="cs-chat__page">
+        <p className={`mx-4 text-center ${SUPPORT}`}>{CHAT_NOTICE}</p>
         {signedOut ? (
-          <div role="alert" className="flex flex-col items-start gap-3 px-4 pt-8 pb-12">
-            <p className="text-body-base text-secondary-foreground">{CHAT_SIGNED_OUT}</p>
-            <Link href="/" className={LINK}>
+          <Card>
+            <p role="alert">{CHAT_SIGNED_OUT}</p>
+            <Link href="/" className={`self-start ${button("plain")}`}>
               Go to the start page
             </Link>
-          </div>
+          </Card>
         ) : email === null ? (
-          <form noValidate onSubmit={start} className={`${FORM} px-4 pt-8 pb-12`}>
-            <div className="flex flex-col gap-2">
-              <h2 className="text-heading-6 font-semibold tracking-heading">Chat with the shop</h2>
-              <p className="text-body-base text-secondary-foreground">
-                Ask about an order, a delivery or a refund. Resolve, the shop's assistant, replies
-                here.
-              </p>
-            </div>
-            <div className={FIELD}>
-              <label htmlFor={id("email")} className={LABEL}>
-                Your email
-              </label>
-              <input
-                id={id("email")}
+          <Card>
+            <CardHeading
+              title="Chat with the shop"
+              description="Ask about an order, a delivery or a refund. Resolve, the shop's assistant, replies here."
+            />
+            <form noValidate onSubmit={start} className="flex flex-col gap-4">
+              <Field
+                label="Your email"
+                hint="Use the address you paid with, so the shop can find your order."
+                error={problem?.field === "email" ? problem.problem : null}
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 placeholder="name@example.com"
                 value={emailDraft}
                 onChange={(event) => setEmailDraft(event.target.value)}
-                className={CHAT_CONTROLS.email}
-                {...invalid("email")}
               />
-              {problem?.field === "email" ? (
-                <p id={id("problem")} className={FIELD_ERROR}>
-                  {problem.problem}
-                </p>
-              ) : (
-                <p className={HELP}>
-                  Use the address you paid with, so the shop can find your order.
-                </p>
-              )}
-            </div>
-            <div>
               <button type="submit" className={CHAT_CONTROLS.start}>
                 Start chat
               </button>
-            </div>
-          </form>
+            </form>
+          </Card>
         ) : (
           <>
-            <div className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-4">
-              <p className={HELP}>Chatting as {email}</p>
-              {view === null || view.entries.length === 0 ? (
-                <p className="text-body-sm text-secondary-foreground">
-                  Write your first message below. Add a photo if something arrived damaged.
-                </p>
-              ) : (
-                <ol aria-label="Messages" aria-live="polite" className="flex flex-col gap-4">
-                  {view.entries.map((entry) => (
-                    <Entry key={`${entry.kind}-${entry.key}`} entry={entry} />
-                  ))}
-                </ol>
-              )}
-              {loadError !== null ? (
-                <p role="alert" className={ALERT.danger}>
-                  {loadError}
-                </p>
-              ) : null}
-              <div ref={end} />
-            </div>
-
-            <form
-              noValidate
-              onSubmit={send}
-              className="sticky bottom-0 flex flex-col gap-3 bg-page px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-1px_0_0_var(--color-border-default)]"
-            >
-              {sendError !== null ? (
-                <p role="alert" className={ALERT.danger}>
-                  {sendError}
-                </p>
-              ) : null}
-              {problem !== null && problem.field !== "email" ? (
-                <p id={id("problem")} className={FIELD_ERROR}>
-                  {problem.problem}
-                </p>
-              ) : null}
-              {photo !== null ? (
-                <div className="flex h-9 items-center gap-2 rounded-lg bg-card pr-1 pl-3 text-body-sm">
-                  <span className="min-w-0 flex-1 truncate">{photo.name}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${photo.name}`}
-                    title={`Remove ${photo.name}`}
-                    onClick={() => setPhoto(null)}
-                    className={CHAT_CONTROLS.removePhoto}
-                  >
-                    <X size={14} strokeWidth={1.5} aria-hidden="true" />
-                  </button>
-                </div>
-              ) : null}
-              <div className="flex items-center gap-3">
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onChange={(event) => pickPhoto(event.target.files)}
-                />
-                <button
-                  type="button"
-                  aria-label="Add a photo"
-                  title="Add a photo"
-                  disabled={photo !== null}
-                  onClick={() => fileInput.current?.click()}
-                  className={CHAT_CONTROLS.attach}
-                  {...invalid("photo")}
-                >
-                  <ImagePlus size={20} strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <label htmlFor={id("body")} className="sr-only">
-                  Message
-                </label>
-                <input
-                  id={id("body")}
-                  type="text"
-                  autoComplete="off"
-                  enterKeyHint="send"
-                  maxLength={4000}
-                  placeholder="Message"
-                  value={body}
-                  onChange={(event) => setBody(event.target.value)}
-                  className={CHAT_CONTROLS.message}
-                  {...invalid("body")}
-                />
-                <button
-                  type="submit"
-                  aria-label="Send message"
-                  title="Send message"
-                  aria-busy={pending ? true : undefined}
-                  disabled={pending}
-                  className={CHAT_CONTROLS.send}
-                >
-                  {pending ? (
-                    <Spinner size={20} />
-                  ) : (
-                    <Send size={20} strokeWidth={1.75} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </form>
+            <p className={`text-center ${SUPPORT}`}>Chatting as {email}</p>
+            {view === null || view.entries.length === 0 ? (
+              <p className="mx-4 mt-10 text-center text-balance text-ink-muted">
+                Write your first message below. Add a photo if something arrived damaged.
+              </p>
+            ) : (
+              <ol aria-label="Messages" aria-live="polite" className="flex flex-col gap-4">
+                {view.entries.map((entry) => (
+                  <Entry key={`${entry.kind}-${entry.key}`} entry={entry} />
+                ))}
+              </ol>
+            )}
+            {loadError !== null ? <ProblemLine>{loadError}</ProblemLine> : null}
+            <div ref={end} className="scroll-mb-28" />
           </>
         )}
-      </div>
+      </main>
+
+      {!signedOut && email !== null ? (
+        <form noValidate onSubmit={send} className="cs-composer">
+          {sendError !== null ? <ProblemLine>{sendError}</ProblemLine> : null}
+          <div className="cs-composer__pill">
+            {problem !== null && problem.field !== "email" ? (
+              <p id={id("problem")} role="alert" className={`px-3 pt-2 ${FIELD_ERROR}`}>
+                {problem.problem}
+              </p>
+            ) : null}
+            {photo !== null ? (
+              <div className="flex items-center gap-2 pl-3">
+                <span className={`min-w-0 flex-1 truncate ${SUPPORT}`}>{photo.name}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${photo.name}`}
+                  onClick={() => setPhoto(null)}
+                  className={CHAT_CONTROLS.removePhoto}
+                >
+                  <X strokeWidth={STROKE} aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(event) => pickPhoto(event.target.files)}
+              />
+              <button
+                type="button"
+                aria-label="Add a photo"
+                disabled={photo !== null}
+                onClick={() => fileInput.current?.click()}
+                className={CHAT_CONTROLS.attach}
+                {...invalid("photo")}
+              >
+                <ImagePlus strokeWidth={STROKE} aria-hidden="true" />
+              </button>
+              <label htmlFor={id("body")} className="sr-only">
+                Message
+              </label>
+              <input
+                id={id("body")}
+                type="text"
+                autoComplete="off"
+                enterKeyHint="send"
+                maxLength={4000}
+                placeholder="Message"
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                className="cs-composer__input"
+                {...invalid("body")}
+              />
+              <button
+                type="submit"
+                aria-label="Send message"
+                aria-busy={pending ? true : undefined}
+                disabled={pending}
+                className={CHAT_CONTROLS.send}
+              >
+                {pending ? <Spinner size={20} /> : <ArrowUp strokeWidth={2.4} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+        </form>
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Toolbar preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{style:{height:250,overflow:'auto'},tabIndex:0,role:'region','aria-label':'Scroll to see content pass under the toolbar'},h(M.Toolbar,{title:'Harbour survey',note:'12 files',end:[h(M.Tooltip,{key:'a',label:'Download'},h(M.IconButton,{icon:'download',label:'Download',bare:true})),h(M.Button,{key:'b',variant:'primary',icon:'plus'},'New file')]},h(M.Segmented,{options:['List','Board'],label:'View'})),h('div',{style:{padding:'8px 20px 24px',display:'grid',gap:12}},['Berth 4 soundings','Quay wall photos','Tide table, December','Dredging estimate'].map(function(t){return h(M.Card,{key:t,title:t,note:'Scroll to slide this under the toolbar'})})))
+  );
+</script>
+</body>
+</html>

@@ -1,35 +1,11 @@
 import "server-only";
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, Scale, Search } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { APPROVAL_ROUTE_MESSAGES, approverKeyFromHeader } from "../../src/approval-routes";
 import { AUDIT_ROUTE_MESSAGES, loadDecisions, loadVerify } from "../../src/audit-routes";
-import {
-  button,
-  DESCRIPTION,
-  ICON,
-  INPUT,
-  INPUT_HEIGHT,
-  LINK,
-  MONO,
-  NUMBER,
-  SEGMENT,
-  SEGMENT_OFF,
-  SEGMENT_ON,
-  SEGMENTED,
-  STACK,
-  STROKE,
-  SUB_LINE,
-  TABLE,
-  TABLE_BODY,
-  TABLE_CARD,
-  TABLE_HEAD_ROW,
-  TD,
-  TH,
-  TOOLBAR,
-  TR,
-} from "../../src/controls";
+import { button, ID, LINK, NUMBER, STROKE, SUPPORT } from "../../src/controls";
 import {
   type ChainView,
   chainView,
@@ -40,52 +16,52 @@ import {
   decisionsView,
 } from "../../src/decisions-view";
 import { ConsoleShell } from "../console-shell";
+import { SegmentedLinks } from "../segmented";
 import { SignIn } from "../sign-in";
-import { Badge, Card, Code, Notice, Page, PageHeader } from "../ui";
+import { Card, Code, Empty, Notice, Page, Tag } from "../ui";
 
 // Every decision the gate recorded (ADR 0034), read on the server with the approver's cookie
-// through the read-only audit API. Built from Graphite's Table, Badge, Card, Tabs (segmented
-// control), Input and Button specs, through the shared recipes in `src/controls.ts`.
+// through the read-only audit API. Built from Meniscus's Table, Tag, Segmented,
+// Search field and Button.
 
 export const metadata: Metadata = { title: "Decisions · Countersign console" };
 export const dynamic = "force-dynamic";
 
-function ChainCard({ chain }: { chain: ChainView }) {
+function ChainLine({ chain }: { chain: ChainView }) {
   return (
-    <Card as="section" aria-label="Audit chain">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Badge tone={chain.tone}>{chain.label}</Badge>
-        <p className={DESCRIPTION}>{chain.line}</p>
-        {chain.link !== null ? (
-          <Link href={chain.link.href} className={`text-body-sm ${LINK}`}>
-            {chain.link.label}
-          </Link>
-        ) : null}
-      </div>
-    </Card>
+    <section
+      aria-label="Audit chain"
+      className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 ${SUPPORT}`}
+    >
+      <Tag tone={chain.tone}>{chain.label}</Tag>
+      <p>{chain.line}</p>
+      {chain.link !== null ? (
+        <Link href={chain.link.href} className={LINK}>
+          {chain.link.label}
+        </Link>
+      ) : null}
+    </section>
   );
 }
 
 function Toolbar({ view }: { view: DecisionsView }) {
   return (
-    <div data-graphite="toolbar" className={TOOLBAR}>
-      <nav aria-label={DECISIONS_COPY.filterLabel} className={SEGMENTED}>
-        {view.segments.map((segment) => (
-          <Link
-            key={segment.label}
-            href={segment.href}
-            aria-current={segment.current ? "page" : undefined}
-            className={`${SEGMENT} ${segment.current ? SEGMENT_ON : SEGMENT_OFF}`}
-          >
-            {segment.label}
-            <span className="text-secondary-foreground tabular-nums">{segment.count}</span>
-          </Link>
-        ))}
-      </nav>
-      <form action="/decisions" method="get" className="flex w-full gap-2 md:ml-auto md:w-auto">
+    <div
+      data-meniscus="toolbar"
+      className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+    >
+      <SegmentedLinks
+        label={DECISIONS_COPY.filterLabel}
+        items={view.segments}
+        className="mn-seg--counts"
+      />
+      <form action="/decisions" method="get" className="mn-search md:max-w-72">
         {view.search.decision !== null ? (
           <input type="hidden" name="decision" value={view.search.decision} />
         ) : null}
+        <button type="submit" aria-label={DECISIONS_COPY.search}>
+          <Search strokeWidth={STROKE} aria-hidden="true" />
+        </button>
         <label htmlFor="decisions-q" className="sr-only">
           {DECISIONS_COPY.searchLabel}
         </label>
@@ -98,64 +74,61 @@ function Toolbar({ view }: { view: DecisionsView }) {
           maxLength={200}
           defaultValue={view.search.q}
           placeholder={DECISIONS_COPY.searchPlaceholder}
-          className={`${INPUT} ${INPUT_HEIGHT.toolbar} md:w-72`}
         />
-        <button type="submit" className={button("secondary", "md", { icon: "leading" })}>
-          <Search size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-          {DECISIONS_COPY.search}
-        </button>
       </form>
     </div>
   );
 }
 
+// On a phone each decision is a short stack: the action and its amount, the decision and when, the
+// ticket, why, then the status and its record.
 function Row({ row }: { row: DecisionListRow }) {
   const when = (
-    <td className={`${TD} whitespace-nowrap`}>
-      <Link href={row.href} title={row.at} className={LINK}>
+    <td className={`${NUMBER} max-rail:order-4 max-rail:text-support`}>
+      <time dateTime={row.at} title={row.at}>
         {row.when}
-        <span className="sr-only">{`, decision ${row.seq}`}</span>
-      </Link>
+      </time>
     </td>
   );
   if (!row.readable) {
     return (
-      <tr className={TR}>
-        {when}
-        <td colSpan={4} className={TD} />
-        <td className={`${TD} min-w-64`}>
-          <span className="block text-primary-foreground">{row.why.words}</span>
-          <span className={SUB_LINE}>{row.problem}</span>
+      <tr>
+        <td className="font-control whitespace-nowrap">
+          <Link href={row.href} className={LINK}>{`Decision ${row.seq}`}</Link>
         </td>
-        <td colSpan={2} className={TD} />
+        <td className="max-rail:hidden" />
+        <td className="max-rail:hidden" />
+        <td className="max-rail:hidden" />
+        <td className="max-rail:order-7 max-rail:col-span-2">
+          <span className="block">{row.why.words}</span>
+          <span className={`block ${SUPPORT}`}>{row.problem}</span>
+        </td>
+        <td className="max-rail:hidden" />
+        {when}
       </tr>
     );
   }
   return (
-    <tr className={TR}>
-      {when}
-      <td className={TD}>
-        <span className="block whitespace-nowrap text-primary-foreground">
-          {row.sender ?? DECISIONS_COPY.noTicket}
-        </span>
-        {row.claim !== null ? (
-          <span className={`${SUB_LINE} whitespace-nowrap`}>{row.claim}</span>
-        ) : null}
+    <tr>
+      <td className="font-control whitespace-nowrap max-rail:order-1">
+        <Link href={row.href} className={LINK}>
+          {row.action}
+          <span className="sr-only">{`, decision ${row.seq}`}</span>
+        </Link>
       </td>
-      <td className={`${TD} whitespace-nowrap`}>{row.action}</td>
-      <td className={`${TD} ${NUMBER}`}>{row.amount}</td>
-      <td className={TD}>
-        <Badge tone={row.decision.tone}>{row.decision.label}</Badge>
+      <td className="max-rail:order-5 max-rail:col-span-2">
+        <span className="block break-words">{row.sender ?? DECISIONS_COPY.noTicket}</span>
+        {row.claim !== null ? <span className={`block ${SUPPORT}`}>{row.claim}</span> : null}
       </td>
-      <td className={`${TD} min-w-64`}>
-        <span className="block text-primary-foreground">{row.why.words}</span>
-        {row.why.code !== null ? (
-          <span className="mt-0.5 block">
-            <Code>{row.why.code}</Code>
-          </span>
-        ) : null}
+      <td className={`${NUMBER} is-strong max-rail:order-2`}>{row.amount}</td>
+      <td className="max-rail:order-3">
+        <Tag tone={row.decision.tone}>{row.decision.label}</Tag>
       </td>
-      <td className={`${TD} whitespace-nowrap`}>
+      <td className="rail:min-w-50 max-rail:order-6 max-rail:col-span-2">
+        <span className="block">{row.why.words}</span>
+        {row.why.code !== null ? <Code>{row.why.code}</Code> : null}
+      </td>
+      <td className="max-rail:order-7 max-rail:col-span-2 max-rail:flex max-rail:flex-wrap max-rail:items-baseline max-rail:justify-between max-rail:gap-3 max-rail:empty:hidden">
         {row.status === null ? null : row.status.href !== null ? (
           <Link href={row.status.href} className={LINK}>
             {row.status.words}
@@ -163,10 +136,11 @@ function Row({ row }: { row: DecisionListRow }) {
         ) : (
           row.status.words
         )}
+        {row.record !== null ? (
+          <span className={`block rail:whitespace-nowrap ${ID} ${SUPPORT}`}>{row.record}</span>
+        ) : null}
       </td>
-      <td className={`${TD} whitespace-nowrap`}>
-        <span className={MONO}>{row.record}</span>
-      </td>
+      {when}
     </tr>
   );
 }
@@ -174,56 +148,40 @@ function Row({ row }: { row: DecisionListRow }) {
 function DecisionTable({ view }: { view: DecisionsView }) {
   return (
     <>
-      <div data-graphite="table" className={TABLE_CARD}>
-        <Toolbar view={view} />
-        {view.empty !== null ? (
-          <p className={`${DESCRIPTION} px-5 py-6`}>{view.empty}</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className={TABLE}>
-              <thead>
-                <tr className={TABLE_HEAD_ROW}>
-                  <th scope="col" className={TH}>
-                    When
-                  </th>
-                  <th scope="col" className={TH}>
-                    Ticket
-                  </th>
-                  <th scope="col" className={TH}>
-                    Action
-                  </th>
-                  <th scope="col" className={`${TH} text-right`}>
-                    Amount
-                  </th>
-                  <th scope="col" className={TH}>
-                    Decision
-                  </th>
-                  <th scope="col" className={TH}>
-                    Why
-                  </th>
-                  <th scope="col" className={TH}>
-                    Status
-                  </th>
-                  <th scope="col" className={TH}>
-                    Record
-                  </th>
-                </tr>
-              </thead>
-              <tbody className={TABLE_BODY}>
-                {view.rows.map((row) => (
-                  <Row key={row.seq} row={row} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <Toolbar view={view} />
+      {view.empty !== null ? (
+        <Card>
+          <Empty icon={Scale}>{view.empty}</Empty>
+        </Card>
+      ) : (
+        <div data-meniscus="table" className="overflow-x-auto mn-table cs-table-list">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col">Ticket</th>
+                <th scope="col" className={NUMBER}>
+                  Amount
+                </th>
+                <th scope="col">Decision</th>
+                <th scope="col">Why</th>
+                <th scope="col">Status and record</th>
+                <th scope="col" className={NUMBER}>
+                  When
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.rows.map((row) => (
+                <Row key={row.seq} row={row} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {view.olderHref !== null ? (
-        <Link
-          href={view.olderHref}
-          className={`${button("secondary", "md", { icon: "leading" })} self-start`}
-        >
-          <ChevronLeft size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
+        <Link href={view.olderHref} className={`${button("plain")} self-start`}>
+          <ChevronLeft strokeWidth={STROKE} aria-hidden="true" />
           {DECISIONS_COPY.older}
         </Link>
       ) : null}
@@ -257,16 +215,13 @@ export default async function DecisionsPage({ searchParams }: PageProps<"/decisi
   const view = rows.ok ? decisionsView(rows.value, filters, now) : null;
   return (
     <ConsoleShell>
-      <Page>
-        <PageHeader title={DECISIONS_COPY.title} description={DECISIONS_COPY.subtitle} />
-        <div className={STACK}>
-          <ChainCard chain={chainView(verify, now)} />
-          {view !== null ? (
-            <DecisionTable view={view} />
-          ) : (
-            <Notice>{rows.ok ? null : rows.message}</Notice>
-          )}
-        </div>
+      <Page title={DECISIONS_COPY.title} description={DECISIONS_COPY.subtitle}>
+        {view !== null ? (
+          <DecisionTable view={view} />
+        ) : (
+          <Notice>{rows.ok ? null : rows.message}</Notice>
+        )}
+        <ChainLine chain={chainView(verify, now)} />
       </Page>
     </ConsoleShell>
   );

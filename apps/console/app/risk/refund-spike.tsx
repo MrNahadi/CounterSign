@@ -1,32 +1,22 @@
 "use client";
 
-import { Activity, TriangleAlert } from "lucide-react";
-import { SUB_LINE } from "../../src/controls";
+import { SUPPORT } from "../../src/controls";
 import { RISK_COPY, type RiskView } from "../../src/risk-view";
-import { Badge } from "../ui";
+import { CardHeading, Tag } from "../ui";
 
-// The refund-spike alert, from the counts the page worked out (src/risk-spike.ts): a badge, the
-// last 24 hours against the week before, what those refunds asked for, and the rule. Used as an
-// AG Studio widget and as a card in the Community view. It only reports.
+// The refund-spike alert, from the counts the page worked out (src/risk-spike.ts): a tag, the last
+// 24 hours against the week before, what those refunds asked for, and the rule. Used as an AG
+// Studio widget and as a card in the Community view. It only reports.
 export function RefundSpike({ spike }: { spike: RiskView["spike"] }) {
-  const Icon = spike.status === "spike" ? TriangleAlert : Activity;
   return (
-    <div className="flex h-full min-w-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <span className="flex items-center gap-1.5 text-body-sm font-medium text-secondary-foreground">
-          <Icon size={14} strokeWidth={1.5} aria-hidden="true" />
-          {RISK_COPY.spikeTitle}
-        </span>
-        <Badge tone={spike.tone}>{spike.badge}</Badge>
-      </div>
-      <p role="status" className="min-w-0 text-body-sm text-primary-foreground">
+    <div className="flex h-full min-w-0 flex-col gap-3.5">
+      <CardHeading title={RISK_COPY.spikeTitle} end={<Tag tone={spike.tone}>{spike.badge}</Tag>} />
+      <p role="status" className="min-w-0">
         {spike.heading}
-        <span className={SUB_LINE}>{spike.asked}</span>
+        <span className={`mt-1 block ${SUPPORT}`}>{spike.asked}</span>
       </p>
-      {spike.unknownWhy !== null ? (
-        <p className="text-caption-lg text-secondary-foreground">{spike.unknownWhy}</p>
-      ) : null}
-      <p className="text-caption-lg text-secondary-foreground">{spike.rule}</p>
+      {spike.unknownWhy !== null ? <p className={SUPPORT}>{spike.unknownWhy}</p> : null}
+      <p className={`mt-auto ${SUPPORT}`}>{spike.rule}</p>
     </div>
   );
 }

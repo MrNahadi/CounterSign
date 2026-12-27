@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
+import { heightOf } from "../../../packages/meniscus/test/css";
 import { APPROVER_COOKIE } from "../src/approval-routes";
 import {
   CHAT_CONTROLS,
@@ -101,18 +103,14 @@ describe("the chat's copy and controls", () => {
     expect(CHAT_UNANSWERED).toBe("Resolve couldn't answer this one. The shop will reply soon.");
   });
 
-  it("gives every control a hit target of at least 28px and the send button 44px", () => {
-    const px = (classes: string) => {
-      const sizes = [...classes.matchAll(/(?:^|\s)(?:size|h|min-h)-(\d+)(?=\s|$)/g)].map(
-        (match) => Number(match[1]) * 4,
-      );
-      return Math.max(0, ...sizes);
-    };
+  it("gives every control a 44px hit target, at touch sizes on any screen", () => {
+    const page = readFileSync(new URL("../app/chat/customer-chat.tsx", import.meta.url), "utf8");
+    expect(page).toContain('<div data-size="touch" className="cs-chat">');
     for (const [name, classes] of Object.entries(CHAT_CONTROLS)) {
-      expect(px(classes), name).toBeGreaterThanOrEqual(28);
+      expect(heightOf(classes, "touch"), name).toBe(44);
+      expect(page, name).toContain(`CHAT_CONTROLS.${name}`);
     }
-    expect(px(CHAT_CONTROLS.send)).toBe(44);
-    expect(CHAT_CONTROLS.send).toMatch(/(?:^|\s)size-11(?:\s|$)/);
+    expect(heightOf("cs-composer__input", "touch", "input")).toBe(44);
   });
 });
 

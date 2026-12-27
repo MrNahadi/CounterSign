@@ -1,8 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { productPageProps } from "../../../src/shop-props";
+import { ProductArt } from "../../product-art";
 import { PayPalCheckout } from "./paypal-checkout";
 
 // Read the environment per request, so the build holds no PayPal value.
@@ -21,26 +22,35 @@ export default async function ProductPage({ params }: Params) {
   const { product, checkout } = props;
 
   return (
-    <main className="max-w-2xl">
-      <Link
-        href="/"
-        className="-ml-2 inline-flex h-7 items-center gap-1.5 rounded-lg pr-2.5 pl-2 text-caption-lg font-medium text-secondary-foreground transition-colors duration-150 ease-out hover:bg-transparent-hover hover:text-primary-foreground"
-      >
-        <ArrowLeft size={14} strokeWidth={1.5} aria-hidden="true" />
+    <main className="flex flex-col items-start gap-5">
+      <Link href="/" className="mn-button mn-button--plain">
+        <ChevronLeft strokeWidth={2.1} aria-hidden="true" />
         <span>Back to shop</span>
       </Link>
-      <h1 className="mt-7 text-heading-4 font-medium tracking-heading">{product.name}</h1>
-      <p className="mt-2 text-body-base text-secondary-foreground">{product.description}</p>
-      <p className="mt-4 font-mono text-code-sm tabular-nums text-primary-foreground">
-        {product.price}
-      </p>
-      <section aria-label="Checkout" className="mt-14 wide:mt-20">
-        {checkout.ready ? (
-          <PayPalCheckout productId={product.id} clientId={checkout.clientId} />
-        ) : (
-          <p className="text-body-sm text-secondary-foreground">{checkout.message}</p>
-        )}
-      </section>
+      <div className="grid w-full items-start gap-5 md:grid-cols-2">
+        <div data-meniscus="product" className="cs-product pb-2!">
+          <ProductArt productId={product.id} />
+        </div>
+        <div className="flex flex-col gap-5 md:py-4">
+          <div className="px-1">
+            <h1 className="page-title text-balance">{product.name}</h1>
+            <p className="mt-2 text-title font-regular text-ink-muted">{product.description}</p>
+            <p className="mt-4 text-title font-semibold tabular-nums">{product.price}</p>
+          </div>
+          <section
+            aria-label="Checkout"
+            data-meniscus="card"
+            className="mn-card flex flex-col gap-3.5"
+          >
+            <h2 className="mn-title">Checkout</h2>
+            {checkout.ready ? (
+              <PayPalCheckout productId={product.id} clientId={checkout.clientId} />
+            ) : (
+              <p className="text-ink-muted">{checkout.message}</p>
+            )}
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

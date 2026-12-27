@@ -1,6 +1,6 @@
 "use client";
 
-import { graphiteStudioTheme } from "@countersign/graphite/ag-theme";
+import { meniscusStudioTheme } from "@countersign/meniscus/ag-theme";
 import {
   type AgDataSourcesDefinition,
   type AgWidgetParams,
@@ -43,7 +43,7 @@ function RefundSpikeWidget({ widgetApi, spike }: AgWidgetParams & { spike: RiskV
   );
 }
 
-// The Risk desk in AG Studio with the Graphite theme (ADR 0006), from the audit log's decisions.
+// The Risk desk in AG Studio with the Meniscus theme (ADR 0048), from the audit log's decisions.
 // Studio only renders in the browser: Node 26 has a server-side localStorage (ADR 0008).
 export function RiskStudio({ licenseKey, view }: { licenseKey: string; view: RiskView }) {
   const inBrowser = useSyncExternalStore(
@@ -127,7 +127,7 @@ export function RiskStudio({ licenseKey, view }: { licenseKey: string; view: Ris
     <AgStudioProvider licenseKey={licenseKey}>
       <AgStudio<CountersignRegistry>
         style={{ height: "100%", width: "100%" }}
-        theme={graphiteStudioTheme}
+        theme={meniscusStudioTheme}
         data={data}
         initialState={riskStudioReport}
         widgets={widgets}

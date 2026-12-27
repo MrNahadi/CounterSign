@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-size="desktop">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>AppShell preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+
+  var FILES = [{id:'a',name:'Berth 4 soundings',who:'Ada Kimani',tone:'coral',state:'Final',size:'2.4 MB',b:2.4,ago:'4 min ago',m:4},{id:'b',name:'Quay wall photos',who:'Ben Otieno',tone:'blue',state:'Draft',size:'118 MB',b:118,ago:'2 h ago',m:120},{id:'c',name:'Tide table, December',who:'Chloe West',tone:'violet',state:'Final',size:'86 KB',b:0.086,ago:'Yesterday',m:1500},{id:'d',name:'Dredging estimate',who:'Dan Mwangi',tone:'teal',state:'In review',size:'310 KB',b:0.31,ago:'Tuesday',m:7000},{id:'e',name:'Fender inspection',who:'Eve Okoro',tone:'amber',state:'Final',size:'5.1 MB',b:5.1,ago:'Monday',m:8600},{id:'f',name:'Mooring layout',who:'Ada Kimani',tone:'coral',state:'In review',size:'1.9 MB',b:1.9,ago:'12 Dec',m:21000},{id:'g',name:'Site induction notes',who:'Ben Otieno',tone:'blue',state:'Draft',size:'44 KB',b:0.044,ago:'9 Dec',m:26000}];
+  function Shell(p) {
+    var st = React.useState('b'), cur = st[0], open = st[1];
+    var sel = React.useState([]), picked = sel[0], pick = sel[1];
+    var cmd = React.useState(false);
+    M.useShortcut('Mod K', function () { cmd[1](true); });
+    var f = FILES.filter(function (x) { return x.id === cur; })[0];
+    var cols = [{key:'name',label:'Name',sortable:true,render:function(r){return h('span',{style:{display:'flex',alignItems:'center',gap:10}},h('span',{className:'mn-muted'},h(M.Icon,{name:'file',size:17})),r.name)}},{key:'who',label:'Owner',sortable:true,render:function(r){return h('span',{style:{display:'flex',alignItems:'center',gap:9}},h(M.Avatar,{name:r.who,tone:r.tone,size:26}),r.who)}},{key:'state',label:'Status',render:function(r){return h(M.Tag,{tone:r.state==='Final'?'positive':r.state==='In review'?'info':'neutral'},r.state)}},{key:'size',label:'Size',align:'end',sortable:true,sortValue:function(r){return r.b}},{key:'ago',label:'Updated',align:'end',sortable:true,sortValue:function(r){return r.m}}];
+    if (p.mobile) cols = cols.filter(function (c) { return c.key === 'name' || c.key === 'ago'; });
+    return h(React.Fragment, null,
+      h(M.AppShell, { brand: 'Tideline', height: p.height, defaultValue: 'projects', items: [{value:'home',label:'Home',icon:'home'},{value:'inbox',label:'Inbox',icon:'inbox',count:4},{value:'projects',label:'Projects',icon:'folder'},{value:'people',label:'People',icon:'users'},{value:'settings',label:'Settings',icon:'settings'}],
+        footer: h('span', { style: { display: 'flex', alignItems: 'center', gap: 10 } }, h(M.Avatar, { name: 'Ada Kimani', tone: 'coral', size: 28 }), h('span', { style: { fontWeight: 500 } }, 'Ada Kimani')),
+        toolbar: h(M.Toolbar, { title: 'Harbour survey', note: picked.length ? picked.length + ' selected' : '7 files', end: p.mobile ? h(M.IconButton, { icon: 'plus', label: 'New file' }) : [
+            h(M.Tooltip, { key: 's', label: 'Search or run a command', keys: 'Mod K' }, h(M.IconButton, { icon: 'search', label: 'Search or run a command', bare: true, onClick: function () { cmd[1](true); } })),
+            h(M.Tooltip, { key: 'd', label: 'Download' }, h(M.IconButton, { icon: 'download', label: 'Download', bare: true })),
+            h(M.MenuButton, { key: 'm', label: 'More actions', iconOnly: true, variant: 'bare', align: 'end', items: [{label:'Rename',icon:'pencil',hint:'F2'},{label:'Duplicate',icon:'copy',hint:'Ctrl D'},{label:'Copy link',icon:'link',hint:'Ctrl L'},'divider',{label:'Delete',icon:'trash',danger:true,hint:'Del'}] }),
+            h(M.Button, { key: 'n', variant: 'primary', icon: 'plus' }, 'New file')] },
+          h(M.Segmented, { label: 'View', options: [{ value: 'list', label: 'List', icon: 'list' }, { value: 'board', label: 'Board', icon: 'columns' }] })),
+        inspector: p.mobile ? null : h('div', { style: { display: 'grid', gap: 14 } },
+          h(M.Card, { title: f.name, note: f.size + ', updated ' + f.ago.toLowerCase() }, h('div', { style: { marginTop: 12 } },
+            h(M.SettingRow, { label: 'Owner' }, f.who), h(M.SettingRow, { label: 'Status' }, h(M.Tag, { tone: f.state === 'Final' ? 'positive' : f.state === 'In review' ? 'info' : 'neutral' }, f.state)),
+            h(M.SettingRow, { label: 'Share link' }, h(M.Switch, { label: 'Share link', defaultChecked: true })),
+            h(M.SettingRow, { label: 'Access' }, h('span', { style: { display: 'block', width: 122 } }, h(M.Select, { label: 'Access', hideLabel: true, options: ['Can view', 'Can edit', 'Full access'], defaultValue: 'Can edit' }))))),
+          h(M.Card, null, h(M.Progress, { label: 'Exporting pages', value: 62, note: 'Page 15 of 24, about a minute left' }))) },
+        h(M.Table, { columns: cols, rows: FILES, sortBy: 'ago', selectable: !p.mobile, selected: picked, onSelect: pick, current: p.mobile ? undefined : cur, onOpen: function (r) { open(r.id); } })),
+      h(M.CommandMenu, { open: cmd[0], onClose: function () { cmd[1](false); }, items: [{ group: 'Go to', label: 'Inbox', icon: 'inbox' }, { group: 'Go to', label: 'People', icon: 'users' }, { group: 'Do', label: 'New file', icon: 'plus' }, { group: 'Do', label: 'Download all files', icon: 'download' }] }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h(Shell,{height:720,mobile:false})
+  );
+</script>
+</body>
+</html>

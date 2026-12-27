@@ -31,10 +31,12 @@ Countersign is a money firewall for AI agents with PayPal powers. Every refund, 
 
 ## Design system
 
-Every UI uses Graphite (`Graphite Design/`), with no exceptions.
+Every UI uses Meniscus (`Meniscus Design/`), with no exceptions. The owner replaced Graphite with it on 27 Dec 2026 (ADR 0048).
 
-- Read `Graphite Design/DESIGN.md` before changing a screen, and reuse the primitives in `apps/console/app/ui.tsx`.
-- Semantic tokens from `Graphite Design/graphite-tokens.css` only: no raw hex, and no palette step where a semantic token exists. `packages/graphite/test/design-check.test.ts` enforces it.
+- Read `Meniscus Design/DESIGN.md` before changing a screen, and reuse the primitives in `apps/console/app/ui.tsx` and the recipes in `apps/console/src/controls.ts`.
+- Meniscus tokens only: no raw hex, colour functions or shadows, and no Tailwind palette. `packages/meniscus/test/design-check.test.ts` enforces it.
+- `packages/meniscus/css/tokens.css` and `meniscus.css` are byte-identical copies of the kit's, so never edit them. A new value, light or dark, goes in `css/theme.css`; a new component class goes in `css/app.css`.
+- One filled blue button per group, no card inside a card, status in words as well as colour, no all-caps and no text under 12px.
 - Lucide icons. No emojis anywhere. Light by default, and dark must work.
 - The logo is `apps/console/app/logo.tsx` (see `brand/README.md`).
 - The console and storefront run a recent Next.js with breaking changes: read `apps/console/AGENTS.md` before writing Next.js code.

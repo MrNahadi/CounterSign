@@ -12,8 +12,8 @@
   "dependencies": {
     "@countersign/carrier-mock": "0.0.0",
     "@countersign/db": "0.0.0",
-    "@countersign/graphite": "0.0.0",
     "@countersign/mandate": "0.0.0",
+    "@countersign/meniscus": "0.0.0",
     "@countersign/rail-paypal": "0.0.0",
     "@countersign/seed": "0.0.0",
     "@paypal/paypal-js": "11.2.0",

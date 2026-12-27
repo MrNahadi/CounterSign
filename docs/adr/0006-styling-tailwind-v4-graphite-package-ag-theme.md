@@ -1,6 +1,6 @@
 # 0006. Tailwind v4 limited to Graphite tokens, shared through a `graphite` workspace package; the AG Studio theme reads the same CSS variables
 
-Status: accepted
+Status: accepted; the Graphite tokens and package are superseded by ADR 0048
 Decided-by: answerer (researched)
 Question: Phase 1 constitution, Q6. Styling with Graphite: Tailwind v4 with only Graphite tokens exposed, or CSS Modules? What is the cleanest way to share `graphite-tokens.css` across the Next.js apps? How should an AG Studio theme consume the CSS variables?
 Decision:

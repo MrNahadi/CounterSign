@@ -12,8 +12,8 @@ try {
 
 const config: NextConfig = {
   transpilePackages: [
-    "@countersign/graphite",
     "@countersign/mandate",
+    "@countersign/meniscus",
     "@countersign/rail-paypal",
     "@countersign/seed",
   ],

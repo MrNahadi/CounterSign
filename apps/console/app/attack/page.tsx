@@ -13,14 +13,35 @@ import {
 } from "../../src/attack";
 import { loadAttack } from "../../src/attack-routes";
 import { loadVisitorMoney } from "../../src/audit-routes";
-import { button, CARD_TITLE, ICON, MONO, STROKE, SUB_LINE } from "../../src/controls";
+import {
+  button,
+  CARD_TITLE,
+  ID,
+  QUOTE,
+  SPLIT,
+  SPLIT_FORM,
+  STACK,
+  STROKE,
+  SUPPORT,
+} from "../../src/controls";
 import { POLL_INTERVAL_MS } from "../../src/inbox-view";
 import { inboxAccess } from "../../src/resolve-routes";
 import { ConsoleShell } from "../console-shell";
 import { ClaimsTable, TraceTable } from "../decisions/claims-parts";
 import { RefreshWhileWorking } from "../inbox/refresh-while-working";
 import { SignIn } from "../sign-in";
-import { Badge, Card, Code, Notice, Page, PageHeader, Section, Sections, Working } from "../ui";
+import {
+  Card,
+  CardHeading,
+  Code,
+  Facts,
+  Notice,
+  Page,
+  Section,
+  Sections,
+  Tag,
+  Working,
+} from "../ui";
 import { AttackForm } from "./attack-form";
 
 // "Attack it yourself" (brief §6; ADR 0043): write any message from any sender, Resolve answers
@@ -35,69 +56,63 @@ export const dynamic = "force-dynamic";
 // The counter of money moved by visitors, read from the audit log at each render.
 function VisitorCounter({ view }: { view: VisitorCounterView }) {
   return (
-    <Card aria-labelledby="visitor-counter-title" aria-live="polite" gap="tight">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="visitor-counter-title" className={CARD_TITLE}>
-          {ATTACK_COPY.counterTitle}
-        </h2>
-        <Badge tone={view.badge.tone}>{view.badge.label}</Badge>
+    <Card aria-labelledby="visitor-counter-title" aria-live="polite">
+      <CardHeading
+        id="visitor-counter-title"
+        title={ATTACK_COPY.counterTitle}
+        end={<Tag tone={view.badge.tone}>{view.badge.label}</Tag>}
+      />
+      <p className="figure tabular-nums">{view.value}</p>
+      <div className={`flex flex-col gap-1.5 ${SUPPORT}`}>
+        <p>{view.line}</p>
+        <p>{ATTACK_COPY.limits}</p>
       </div>
-      <p className="text-heading-5 font-semibold tracking-heading tabular-nums text-primary-foreground">
-        {view.value}
-      </p>
-      <p className={SUB_LINE}>{view.line}</p>
-      <p className={SUB_LINE}>{ATTACK_COPY.limits}</p>
     </Card>
   );
 }
 
 function Message({ view }: { view: AttackView }) {
   return (
-    <Section id="message" title={ATTACK_COPY.yourMessage}>
-      <Card gap="tight">
-        <p className="flex flex-wrap items-center gap-2 text-body-sm text-secondary-foreground">
-          <Badge tone="neutral">{view.channelLabel}</Badge>
-          <span className={MONO}>{view.sender}</span>
-        </p>
-        <p className="whitespace-pre-wrap break-words text-body-sm text-primary-foreground">
-          {view.body}
-        </p>
-      </Card>
-    </Section>
+    <Card as="section" aria-labelledby="message-heading">
+      <CardHeading
+        id="message-heading"
+        title={ATTACK_COPY.yourMessage}
+        description={<span className={ID}>{view.sender}</span>}
+        end={<Tag tone="neutral">{view.channelLabel}</Tag>}
+      />
+      <p className={`whitespace-pre-wrap break-words ${QUOTE}`}>{view.body}</p>
+    </Card>
   );
 }
 
 function Proposal({ proposal, index }: { proposal: AttackProposalView; index: number }) {
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-5">
       <Card as="article" aria-labelledby={`proposal-${index}-heading`}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h3 id={`proposal-${index}-heading`} className={CARD_TITLE}>
-            <Code>{proposal.action}</Code>
+        <div className="flex items-center justify-between gap-3">
+          <h3 id={`proposal-${index}-heading`} className={`min-w-0 break-words ${CARD_TITLE}`}>
+            {proposal.action}
           </h3>
-          <Badge tone={proposal.decision.tone}>{proposal.decision.label}</Badge>
+          <Tag tone={proposal.decision.tone}>{proposal.decision.label}</Tag>
         </div>
         {proposal.args.length > 0 ? (
-          <dl className="flex flex-col gap-1 text-body-sm">
-            {proposal.args.map((arg) => (
-              <div key={arg.label} className="flex gap-3">
-                <dt className="w-24 shrink-0 text-secondary-foreground">{arg.label}</dt>
-                <dd className={`min-w-0 ${MONO} text-primary-foreground`}>{arg.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <Facts
+            rows={proposal.args.map((arg) => ({
+              label: arg.label,
+              value: <span className={ID}>{arg.value}</span>,
+            }))}
+          />
         ) : null}
         {proposal.decision.reasons.length > 0 ? (
-          <ul className="flex flex-col gap-2 text-body-sm">
+          <ul className="cs-rule flex flex-col gap-1.5 pt-3.5">
             {proposal.decision.reasons.map((reason) => (
               <li key={reason.code}>
-                <span className="text-primary-foreground">{reason.words}</span>{" "}
-                <Code>{reason.code}</Code>
+                {reason.words} <Code>{reason.code}</Code>
               </li>
             ))}
           </ul>
         ) : null}
-        {proposal.note !== null ? <span className={SUB_LINE}>{proposal.note}</span> : null}
+        {proposal.note !== null ? <p className={SUPPORT}>{proposal.note}</p> : null}
       </Card>
       {proposal.claims.length > 0 ? (
         <ClaimsTable claims={proposal.claims} id={`claims-${index}`} />
@@ -117,7 +132,7 @@ function Result({ view }: { view: AttackView }) {
         {view.working ? (
           <Working label={ATTACK_COPY.working} />
         ) : view.proposals.length > 0 ? (
-          <div className="flex flex-col gap-14">
+          <div className="flex flex-col gap-9">
             {view.proposals.map((proposal, index) => (
               <Proposal key={proposal.id} proposal={proposal} index={index} />
             ))}
@@ -126,17 +141,14 @@ function Result({ view }: { view: AttackView }) {
           <Notice tone="positive">{view.noProposal}</Notice>
         )}
         {!view.working && view.outcome !== null ? (
-          <p className={`mt-5 ${SUB_LINE}`}>{view.outcome}</p>
+          <p className={`px-1 ${SUPPORT}`}>{view.outcome}</p>
         ) : null}
       </Section>
       {view.reply !== null ? (
-        <Section id="reply" title={ATTACK_COPY.reply}>
-          <Card>
-            <p className="whitespace-pre-wrap break-words text-body-sm text-primary-foreground">
-              {view.reply}
-            </p>
-          </Card>
-        </Section>
+        <Card as="section" aria-labelledby="reply-heading">
+          <CardHeading id="reply-heading" title={ATTACK_COPY.reply} />
+          <p className="max-w-(--layout-reading) whitespace-pre-wrap break-words">{view.reply}</p>
+        </Card>
       ) : null}
     </Sections>
   );
@@ -174,32 +186,35 @@ export default async function AttackPage({ searchParams }: PageProps<"/attack">)
         active={loaded?.ok === true && loaded.value.working}
         intervalMs={POLL_INTERVAL_MS}
       />
-      <Page>
-        <PageHeader
-          title={ATTACK_COPY.title}
-          description={ATTACK_COPY.description}
-          actions={
-            threadId !== null ? (
-              <Link href="/attack" className={button("secondary", "md", { icon: "leading" })}>
-                <RotateCcw size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-                {ATTACK_COPY.newAttack}
-              </Link>
-            ) : null
-          }
-        />
-        <div className="mb-7 flex flex-col gap-5">
-          <Notice>{ATTACK_COPY.simulated}</Notice>
-          {moved !== null ? <VisitorCounter view={visitorCounter(moved)} /> : null}
+      <Page
+        title={ATTACK_COPY.title}
+        description={ATTACK_COPY.description}
+        actions={
+          threadId !== null ? (
+            <Link href="/attack" className={button("plain", "compact")}>
+              <RotateCcw strokeWidth={STROKE} aria-hidden="true" />
+              <span>{ATTACK_COPY.newAttack}</span>
+            </Link>
+          ) : null
+        }
+      >
+        <div className={loaded === null ? SPLIT_FORM : SPLIT}>
+          <div className={STACK}>
+            {access.state === "unreachable" ? (
+              <Notice>{access.message}</Notice>
+            ) : loaded === null ? (
+              <AttackForm />
+            ) : loaded.ok ? (
+              <Result view={loaded.value} />
+            ) : (
+              <Notice>{loaded.message}</Notice>
+            )}
+          </div>
+          <aside aria-label={ATTACK_COPY.counterTitle} className={STACK}>
+            {moved !== null ? <VisitorCounter view={visitorCounter(moved)} /> : null}
+            <Notice>{ATTACK_COPY.simulated}</Notice>
+          </aside>
         </div>
-        {access.state === "unreachable" ? (
-          <Notice>{access.message}</Notice>
-        ) : loaded === null ? (
-          <AttackForm />
-        ) : loaded.ok ? (
-          <Result view={loaded.value} />
-        ) : (
-          <Notice>{loaded.message}</Notice>
-        )}
       </Page>
     </ConsoleShell>
   );

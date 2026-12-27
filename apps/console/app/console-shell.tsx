@@ -2,12 +2,13 @@ import "server-only";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { approverKeyFromHeader, loadApprovals } from "../src/approval-routes";
-import { ConsoleNav } from "./console-nav";
+import { CARD_TITLE } from "../src/controls";
+import { ConsoleNav, ConsoleTabs } from "./console-nav";
 import { Logo } from "./logo";
 import { ThemeControl } from "./theme-control";
 
-// The app frame (DESIGN.md's layout model): the sidebar sits on the shell, and the page is one
-// container panel inset 8px. On a phone the sidebar becomes a row above the panel.
+// The app frame (DESIGN.md, Desktop layout): the sidebar is a white card with a 10px gap around it,
+// a strip of icons under 900px, and a glass tab bar under 640px. The page itself is plain --page.
 
 // A sidebar count shouldn't hold up a page for long when the gate is slow.
 const COUNT_TIMEOUT_MS = 2_000;
@@ -30,21 +31,19 @@ export async function ConsoleShell({
 }) {
   const count = openApprovals === undefined ? await openApprovalCount() : openApprovals;
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex shrink-0 flex-row items-center gap-2 px-4 pt-3 pb-1 md:w-(--sidebar-width) md:flex-col md:items-stretch md:gap-4 md:p-4">
-        <div className="flex h-(--nav-item-height) items-center gap-2 px-3 text-body-sm font-semibold">
-          <Logo height={16} className="shrink-0 text-primary-foreground" />
-          {/* On a phone the sidebar is one row, so the name gives way to the links. */}
-          <span className="sr-only md:not-sr-only">Countersign</span>
+    <div className="cs-shell">
+      <aside className="cs-side">
+        <div className="cs-brand">
+          <Logo height={17} className="flex-none text-ink" />
+          <span className={`cs-brand__t ${CARD_TITLE}`}>Countersign</span>
         </div>
         <ConsoleNav openApprovals={count} />
-        <div className="ml-auto md:mt-auto md:ml-0">
+        <div className="cs-foot">
           <ThemeControl />
         </div>
       </aside>
-      <main className="m-2 flex min-w-0 flex-1 flex-col rounded-2xl bg-container shadow-border md:ml-0">
-        {children}
-      </main>
+      <main className="cs-main">{children}</main>
+      <ConsoleTabs openApprovals={count} />
     </div>
   );
 }

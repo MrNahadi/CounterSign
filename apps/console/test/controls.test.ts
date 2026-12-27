@@ -1,37 +1,22 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { componentRules, declared, heightOf, pixels } from "../../../packages/meniscus/test/css";
 import * as controls from "../src/controls";
-import { type ButtonSize, type ButtonVariant, button } from "../src/controls";
+import { type ButtonShape, type ButtonVariant, button } from "../src/controls";
 
-const VARIANTS: ButtonVariant[] = [
-  "primary",
-  "secondary",
-  "tertiary",
-  "transparent",
-  "danger-subtle",
-];
-const SIZES: ButtonSize[] = ["sm", "md", "lg", "xl"];
-const ICONS = [undefined, "leading", "only"] as const;
+const VARIANTS: ButtonVariant[] = ["primary", "plain", "quiet", "bare", "danger"];
+const SHAPES: (ButtonShape | undefined)[] = [undefined, "icon", "answer", "compact"];
+const POINTERS = ["mouse", "touch"] as const;
 
-// Every recipe: each exported string, each string value of each exported object, and every button.
+// Every recipe: each exported string, and every button.
 function allRecipes(): { name: string; value: string }[] {
   const out: { name: string; value: string }[] = [];
   for (const [name, value] of Object.entries(controls)) {
     if (typeof value === "string") out.push({ name, value });
-    else if (value && typeof value === "object") {
-      for (const [key, inner] of Object.entries(value)) {
-        if (typeof inner === "string") out.push({ name: `${name}.${key}`, value: inner });
-      }
-    }
   }
   for (const variant of VARIANTS) {
-    for (const size of SIZES) {
-      for (const icon of ICONS) {
-        out.push({
-          name: `button(${variant}, ${size}, ${icon ?? "none"})`,
-          value: button(variant, size, icon ? { icon } : {}),
-        });
-      }
+    for (const shape of SHAPES) {
+      out.push({ name: `button(${variant}, ${shape ?? "none"})`, value: button(variant, shape) });
     }
   }
   return out;
@@ -62,74 +47,72 @@ const GROUPS: [string, RegExp][] = [
   ["end padding", /^(?:px|pr|p)-/],
   ["radius", /^rounded(?:-|$)/],
   ["gap", /^gap-/],
-  ["font size", /^text-(?:body|caption|code|heading)-/],
+  ["font size", /^text-(?:body|support|title|caption)$/],
 ];
 
-function heights(value: string): number[] {
-  const base = classes(value)
-    .filter((cls) => split(cls).prefix === "")
-    .join(" ");
-  const found = [...base.matchAll(/(?:^|\s)(?:h|size|min-h)-(\d+(?:\.\d+)?)(?=\s|$)/g)].map(
-    (match) => Number(match[1]) * 4,
-  );
-  if (/(?:^|\s)h-\(--table-header-height\)(?=\s|$)/.test(base)) found.push(44);
-  if (/(?:^|\s)h-\(--table-row-height\)(?=\s|$)/.test(base)) found.push(56);
-  return found;
-}
-
 describe("controls", () => {
-  it("covers every exported recipe and all 60 buttons", () => {
-    expect(recipes.filter((recipe) => recipe.name.startsWith("button(")).length).toBe(60);
-    for (const name of [
-      "INPUT",
-      "TH",
-      "TD",
-      "CARD",
-      "TOOLBAR",
-      "SEGMENT",
-      "INPUT_HEIGHT.default",
-    ]) {
+  it("covers every exported recipe and all 20 buttons", () => {
+    expect(recipes.filter((recipe) => recipe.name.startsWith("button(")).length).toBe(20);
+    for (const name of ["LINK", "CARD", "STACK", "FACTS", "TABLE_LIST", "NUMBER", "FIELD_ERROR"]) {
       expect(recipes.map((recipe) => recipe.name)).toContain(name);
     }
   });
 
-  it("sizes buttons by DESIGN.md's table", () => {
-    const heightBySize = { sm: "h-7", md: "h-8", lg: "h-9", xl: "h-11" };
-    const padBySize = { sm: "px-2.5", md: "px-3.5", lg: "px-4", xl: "px-5" };
-    const squareBySize = { sm: "size-7", md: "size-8", lg: "size-9", xl: "size-11" };
-    const leadingBySize = {
-      sm: ["pr-2.5", "pl-2"],
-      md: ["pr-3.5", "pl-2.5"],
-      lg: ["pr-4", "pl-3"],
-      xl: ["pr-5", "pl-4"],
-    };
-    for (const variant of VARIANTS) {
-      for (const size of SIZES) {
-        const plain = classes(button(variant, size));
-        expect(plain).toContain(heightBySize[size]);
-        expect(plain).toContain(padBySize[size]);
-
-        const only = classes(button(variant, size, { icon: "only" }));
-        expect(only).toContain(squareBySize[size]);
-        expect(only.filter((cls) => /^(?:px|pl|pr|h)-/.test(cls))).toEqual([]);
-
-        const leading = classes(button(variant, size, { icon: "leading" }));
-        expect(leading).toContain(heightBySize[size]);
-        for (const pad of leadingBySize[size]) expect(leading).toContain(pad);
-        expect(leading.filter((cls) => cls.startsWith("px-"))).toEqual([]);
-      }
-    }
-    expect(button("primary")).toBe(button("primary", "md"));
-    expect(classes(button("primary", "xl", { icon: "only" }))).toContain("rounded-xl");
+  it("names only classes the shipped CSS defines", () => {
+    const css = componentRules.map((rule) => rule.selector).join("\n");
+    const unknown = recipes.flatMap((recipe) =>
+      classes(recipe.value)
+        .filter((cls) => /^(?:mn|cs|is)-/.test(cls))
+        .filter((cls) => !new RegExp(`\\.${cls}(?![\\w-])`).test(css))
+        .map((cls) => `${recipe.name}: ${cls}`),
+    );
+    expect(unknown).toEqual([]);
   });
 
-  it("keeps every recipe with a height at 28px or more", () => {
-    const short = recipes
-      .map((recipe) => ({ name: recipe.name, heights: heights(recipe.value) }))
-      .filter((recipe) => recipe.heights.some((height) => height < 28));
-    expect(short).toEqual([]);
-    expect(heights(controls.TH)).toEqual([44]);
-    expect(heights(controls.TD)).toEqual([56]);
+  it("sizes buttons by DESIGN.md's table, for a mouse and for a finger", () => {
+    const HEIGHT = { mouse: 34, touch: 44 };
+    const SIDES = { mouse: { primary: 16, other: 14 }, touch: { primary: 22, other: 18 } };
+    for (const variant of VARIANTS) {
+      for (const pointer of POINTERS) {
+        for (const shape of [undefined, "compact"] as const) {
+          const classNames = button(variant, shape);
+          expect(heightOf(classNames, pointer), classNames).toBe(HEIGHT[pointer]);
+          const sides = /^0 (.+)$/.exec(declared(classNames, "padding") ?? "")?.[1] ?? "";
+          expect(pixels(sides, pointer), classNames).toBe(
+            SIDES[pointer][variant === "primary" ? "primary" : "other"],
+          );
+        }
+        // An icon button is round: as wide as it's tall.
+        const icon = button(variant, "icon");
+        expect(heightOf(icon, pointer), icon).toBe(HEIGHT[pointer]);
+        expect(declared(icon, "width")).toBe(declared(icon, "height"));
+        expect(declared(icon, "border-radius")).toBe("50%");
+        // The answer to a held payment is 44px under a mouse too.
+        expect(heightOf(button(variant, "answer"), pointer)).toBe(44);
+      }
+    }
+  });
+
+  it("gives a link that looks like a button the same size as the button", () => {
+    for (const variant of ["primary", "plain", "quiet", "bare"] as const) {
+      for (const pointer of POINTERS) {
+        expect(heightOf(button(variant), pointer, "a")).toBe(heightOf(button(variant), pointer));
+      }
+    }
+    expect(heightOf(button("bare", "icon"), "touch", "a")).toBe(44);
+  });
+
+  it("keeps every recipe with a height at 28px or more, and at 44px for a finger", () => {
+    const measured = recipes.flatMap((recipe) =>
+      POINTERS.map((pointer) => ({
+        name: `${recipe.name}, ${pointer}`,
+        height: heightOf(recipe.value, pointer),
+        floor: pointer === "touch" ? 44 : 28,
+      })),
+    );
+    const sized = measured.filter(({ height }) => !Number.isNaN(height));
+    expect(sized.length).toBe(40);
+    expect(sized.filter(({ height, floor }) => height < floor)).toEqual([]);
   });
 
   it("never sets one property group twice under the same prefix", () => {
@@ -151,19 +134,26 @@ describe("controls", () => {
   });
 
   it("sizes table rows from the table height tokens", () => {
-    expect(classes(controls.TH)).toContain("h-(--table-header-height)");
-    expect(classes(controls.TD)).toContain("h-(--table-row-height)");
+    const rule = (selector: string) =>
+      componentRules.find((one) => one.selector === selector && /height:/.test(one.body))?.body;
+    expect(rule(".mn-table thead th")).toContain("height: var(--mn-th);");
+    expect(rule(".mn-table tbody td")).toContain("height: var(--mn-tr);");
+    expect([pixels("var(--mn-th)", "mouse"), pixels("var(--mn-tr)", "mouse")]).toEqual([34, 42]);
+    expect([pixels("var(--mn-th)", "touch"), pixels("var(--mn-tr)", "touch")]).toEqual([40, 54]);
   });
 
-  it("has no uppercase text and no tertiary text except placeholders", () => {
+  it("has no uppercase text, no italics and nothing under 12px", () => {
     for (const recipe of recipes) {
       for (const cls of classes(recipe.value)) {
-        const { prefix, utility } = split(cls);
-        expect(utility, recipe.name).not.toBe("uppercase");
-        expect(utility, recipe.name).not.toBe("tracking-caption-upper");
-        if (utility === "text-tertiary-foreground")
-          expect(prefix, recipe.name).toBe("placeholder:");
+        expect(["uppercase", "italic"], recipe.name).not.toContain(split(cls).utility);
       }
+    }
+    for (const rule of componentRules) {
+      expect(rule.body, rule.selector).not.toMatch(
+        /text-transform:\s*uppercase|font-style:\s*italic/,
+      );
+      const size = /(?:^|[;\s])font-size:\s*([\d.]+)px/.exec(rule.body)?.[1];
+      if (size !== undefined) expect(Number(size), rule.selector).toBeGreaterThanOrEqual(12);
     }
   });
 

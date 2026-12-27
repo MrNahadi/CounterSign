@@ -12,7 +12,7 @@ import { MANDATE_COPY } from "../../src/mandate-editor";
 import { readBackMandate } from "../../src/mandate-readback";
 import { ConsoleShell } from "../console-shell";
 import { SignIn } from "../sign-in";
-import { Notice, Page, PageHeader, Section, Sections } from "../ui";
+import { Notice, Page, Section } from "../ui";
 import { MandateEditor } from "./mandate-editor";
 import { ReadBackCard } from "./read-back";
 
@@ -39,28 +39,26 @@ export default async function MandatePage() {
 
   return (
     <ConsoleShell>
-      <Page>
-        <PageHeader title={MANDATE_COPY.title} description={MANDATE_COPY.description} />
+      <Page title={MANDATE_COPY.title} description={MANDATE_COPY.description}>
         {!checked.ok ? (
           <Notice>{checked.message}</Notice>
         ) : (
-          <Sections>
-            <Section id="in-force" title={MANDATE_COPY.inForce}>
-              {current.ok ? (
-                <ReadBackCard
-                  readBack={readBackMandate(current.mandate)}
-                  title={`Version ${current.mandate.version}`}
-                  description={MANDATE_COPY.inForceLine}
-                  hash={hashMandate(current.mandate).hash}
-                />
-              ) : (
-                <Notice>{current.error}</Notice>
-              )}
-            </Section>
-            <Section id="change" title={MANDATE_COPY.changeTitle}>
-              <MandateEditor />
-            </Section>
-          </Sections>
+          <MandateEditor
+            inForce={
+              <Section id="in-force" title={MANDATE_COPY.inForce}>
+                {current.ok ? (
+                  <ReadBackCard
+                    readBack={readBackMandate(current.mandate)}
+                    title={`Version ${current.mandate.version}`}
+                    description={MANDATE_COPY.inForceLine}
+                    hash={hashMandate(current.mandate).hash}
+                  />
+                ) : (
+                  <Notice>{current.error}</Notice>
+                )}
+              </Section>
+            }
+          />
         )}
       </Page>
     </ConsoleShell>

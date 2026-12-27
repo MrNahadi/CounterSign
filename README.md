@@ -88,7 +88,7 @@ Every console page needs the approver sign-in. These are the pages to look at:
 
 ### Risk desk
 
-`/risk` reads up to 1,000 decisions from the audit log, page by page, and runs a fresh chain check. It shows money protected (the amounts denied, per currency), decisions by reason code, the chain status and a decisions grid. With `AG_STUDIO_LICENSE_KEY` set it renders an AG Studio report in the Graphite theme. Without the key it falls back to Graphite cards and AG Grid Community grids.
+`/risk` reads up to 1,000 decisions from the audit log, page by page, and runs a fresh chain check. It shows money protected (the amounts denied, per currency), decisions by reason code, the chain status and a decisions grid. With `AG_STUDIO_LICENSE_KEY` set it renders an AG Studio report in the Meniscus theme. Without the key it falls back to Meniscus cards and AG Grid Community grids.
 
 - **Refund-spike alert.** Refund decisions in the last 24 hours against the 7 days before. It flags a spike at 5 or more refunds and 3 times the daily average, and reads "Not checked" unless all 8 days could be read.
 - **The analyst.** Ask a question in plain English. One Gemini structured-output call, with no tools, answers with a widget spec from a fixed allowlist: six fields, each one of a few fixed values (bars, a table or a total; grouped by reason, decision, action, day or agent; a count or an amount; a decision, action and period filter). The spec has no free text, numbers or IDs. The page builds the widget from its own audit-log rows and writes the title itself, so the model never supplies a number. It can't move money. Each session may ask 10 times, up to 200 a day.
@@ -137,7 +137,7 @@ It checks the gate's and Resolve's `/health`, the console's start page and the s
 npm ci
 npm run typecheck   # tsc across every workspace, plus next typegen for the Next apps
 npm run lint        # Biome
-npm test            # Vitest, including the Graphite design check
+npm test            # Vitest, including the Meniscus design check
 npm run build       # builds the console and storefront
 ```
 
@@ -624,7 +624,7 @@ apps/
 packages/
   mandate/              Money, canonical JSON, intent hash, mandate schema, rule evaluator, reason codes
   verifiers/            Pure verifier functions over record snapshots, and today's usage
-  graphite/             Graphite tokens, Tailwind theme, AG Studio theme and the design check
+  meniscus/             Meniscus tokens and components, Tailwind theme, dark theme, AG Studio theme and the design check
   ledger/               The hash-chained audit log: append, verify, and the ledger CLI
   db/                   The audit log, seed, ticket, run, evidence and draft tables, their migrations and the database clients
   rail-paypal/          The PayPal REST client: orders, refunds, disputes, invoices and webhooks
@@ -636,8 +636,9 @@ tests/                  Repo-wide tests: no AI in the decision path, the Render 
 spikes/                 Integration spike scripts (S1, S4, S5, S6, S8, S9)
 specs/                  Brief, mission, tech stack, roadmap and feature specs
 docs/                   Judge guide, hosting, seed buyers, spike findings
-docs/adr/               Architecture decision records 0001 to 0047
-Graphite Design/        The design system every screen follows
+docs/adr/               Architecture decision records 0001 to 0048
+Meniscus Design/        The design system every screen follows
+Graphite Design/        The design system before it, no longer used
 ```
 
 ## Built with
@@ -647,7 +648,7 @@ Graphite Design/        The design system every screen follows
 | Language and runtime | TypeScript 5.9 on Node 26, ESM, npm workspaces |
 | Gate | Express 5 and the MCP TypeScript SDK (stateless Streamable HTTP) |
 | Schemas | zod 4 |
-| Web apps | Next.js 16 and React 19, with Tailwind v4 restricted to Graphite tokens |
+| Web apps | Next.js 16 and React 19, with Tailwind v4 restricted to Meniscus tokens |
 | Dashboards | AG Studio for the Risk desk, with AG Grid Community when there's no Studio key |
 | Product AI | Google Gemini through `@google/genai`, model set by `GEMINI_MODEL`. It drafts and investigates; it never decides |
 | Tests and lint | Vitest 4 and Biome |
@@ -661,7 +662,7 @@ Graphite Design/        The design system every screen follows
 - [`CONTEXT.md`](CONTEXT.md): the domain glossary (intent, mandate, verifier, step-up and the rest)
 - [`PLAN.md`](PLAN.md): the build's task list
 - [`docs/adr/`](docs/adr/): why each technical choice was made
-- [`Graphite Design/DESIGN.md`](Graphite%20Design/DESIGN.md): the design system
+- [`Meniscus Design/DESIGN.md`](Meniscus%20Design/DESIGN.md): the design system
 
 ## License
 

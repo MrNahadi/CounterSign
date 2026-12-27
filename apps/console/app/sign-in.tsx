@@ -1,11 +1,11 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { KeyRound, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type ReactNode, useId, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { APPROVALS_COPY, CONTROL_CLASSES, signIn } from "../src/approvals-view";
-import { FIELD, FIELD_ERROR, FORM, ICON, LABEL, STACK, STROKE } from "../src/controls";
-import { Page, PageHeader, Spinner } from "./ui";
+import { CARD_TITLE, STACK, STROKE, SUPPORT } from "../src/controls";
+import { Card, Field, Page, Spinner } from "./ui";
 
 // The approver sign-in (ADR 0032), shared by every page the approvals cookie opens: the
 // approvals board, the decisions and the audit log. Each page gives its title and its own line of
@@ -28,7 +28,6 @@ export function SignIn({
   before?: ReactNode;
 }) {
   const router = useRouter();
-  const id = useId();
   const [key, setKey] = useState("");
   const [error, setError] = useState<string | null>(message);
   const [pending, setPending] = useState(false);
@@ -48,55 +47,54 @@ export function SignIn({
     router.refresh();
   }
 
+  // On a page of its own the toolbar already says the page's name, but it's the card a visitor
+  // reads first, so the card carries the heading and the toolbar stays empty of one.
+  const Heading = level === 1 ? "h1" : "h2";
   const fields = (
-    <>
-      <PageHeader as={level === 1 ? "h1" : "h2"} title={title} description={line} />
-      <form noValidate onSubmit={submit} className={`${FORM} max-w-sm`}>
-        <div className={FIELD}>
-          <label htmlFor={`${id}-key`} className={LABEL}>
-            {APPROVALS_COPY.keyLabel}
-          </label>
-          <input
-            id={`${id}-key`}
-            type="password"
-            autoComplete="current-password"
-            spellCheck={false}
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-            aria-invalid={error !== null ? true : undefined}
-            aria-describedby={error !== null ? `${id}-help` : undefined}
-            className={CONTROL_CLASSES.keyInput}
-          />
-          {error !== null ? (
-            <p id={`${id}-help`} role="alert" className={FIELD_ERROR}>
-              {error}
-            </p>
-          ) : null}
-        </div>
+    <Card as="section" className="w-full max-w-(--layout-dialog)">
+      <span className="cs-dot [--cs-dot:46px]">
+        <KeyRound strokeWidth={STROKE} aria-hidden="true" />
+      </span>
+      <div>
+        <Heading className={CARD_TITLE}>{title}</Heading>
+        <p className={`mt-0.5 ${SUPPORT}`}>{line}</p>
+      </div>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <Field
+          label={APPROVALS_COPY.keyLabel}
+          type="password"
+          autoComplete="current-password"
+          spellCheck={false}
+          value={key}
+          onChange={(event) => setKey(event.target.value)}
+          error={error}
+        />
         <button
           type="submit"
           disabled={pending}
           aria-busy={pending ? true : undefined}
           className={CONTROL_CLASSES.signIn}
         >
-          {pending ? (
-            <Spinner size={ICON.xl} />
-          ) : (
-            <LogIn size={ICON.xl} strokeWidth={STROKE(ICON.xl)} aria-hidden="true" />
-          )}
+          {pending ? <Spinner size={19} /> : <LogIn strokeWidth={STROKE} aria-hidden="true" />}
           {APPROVALS_COPY.signIn}
         </button>
       </form>
-    </>
+    </Card>
   );
-  const form =
-    before === undefined ? (
-      fields
-    ) : (
-      <div className={STACK}>
+  if (level === 2) {
+    return (
+      <section className={STACK}>
         {before}
-        <div className="flex flex-col">{fields}</div>
-      </div>
+        {fields}
+      </section>
     );
-  return level === 1 ? <Page width="form">{form}</Page> : <section>{form}</section>;
+  }
+  return (
+    <Page title={null}>
+      <div className="mx-auto mt-[8dvh] flex w-full max-w-(--layout-dialog) flex-col gap-3.5">
+        {before}
+        {fields}
+      </div>
+    </Page>
+  );
 }

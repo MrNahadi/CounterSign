@@ -140,7 +140,7 @@ describe("pair-from-link.tsx", () => {
     expect(source).toContain("router.refresh()");
     expect(source).toContain('role="alert"');
     expect(source).toContain("className={FIELD_ERROR}");
-    expect(FIELD_ERROR).toBe("text-caption-lg text-danger-foreground");
+    expect(FIELD_ERROR).toBe("text-support font-medium text-red-text");
     expect(source).not.toMatch(/GATE_URL|localStorage|document\.cookie|server-only/);
   });
 

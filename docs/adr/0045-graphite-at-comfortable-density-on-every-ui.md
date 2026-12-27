@@ -1,6 +1,6 @@
 # 0045. Graphite at a comfortable density on every UI, with the owner's updated DESIGN.md as the authority
 
-Status: accepted
+Status: superseded by ADR 0048
 Decided-by: owner, 31 Oct 2026 (recorded by the autopilot planner)
 Question: The owner asked: "I like the graphite design more, could we use it moving forward. You can do an overhaul of the front end design for what has already been done, basically revamp it to use the graphite design system." They then committed an updated `Graphite Design/DESIGN.md` and `graphite-tokens.css` (commit `ddd1d1f`, with `ab98292` and `5be1c5f` registering the code-sm line height for Tailwind). What does every existing UI change to, and what happens where older documents disagree?
 Decision:

@@ -1,4 +1,5 @@
-import { fontsHref, themeScript } from "@countersign/graphite/theme-script";
+import { themeScript } from "@countersign/meniscus/theme-script";
+import { Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -15,23 +16,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a static script that sets the theme before first paint (DESIGN.md) */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={fontsHref} />
       </head>
-      <body className="bg-page">
-        <div className="mx-auto flex min-h-full w-full max-w-(--content-max) flex-col px-4 pt-8 pb-16 wide:px-14 wide:pt-12 wide:pb-24">
-          <header>
+      <body>
+        <div className="cs-shop">
+          <header data-meniscus="bar" className="mn-bar cs-shop__bar">
             <Link
               href="/"
-              className="inline-flex h-9 items-center text-body-sm font-semibold text-primary-foreground transition-colors duration-150 ease-out"
+              className="flex h-11 items-center gap-2.5 rounded-full pr-3 font-semibold"
             >
-              Kikapu Studio
+              <span className="cs-dot">
+                <Store strokeWidth={2.1} aria-hidden="true" />
+              </span>
+              <span className="mn-title">Kikapu Studio</span>
             </Link>
           </header>
-          <div className="flex-1 py-12 wide:py-16">{children}</div>
-          <footer>
-            <p className="text-caption-lg text-secondary-foreground">{SHOP_NOTICE}</p>
+          <div className="cs-shop__in flex-1 pt-5 pb-14">{children}</div>
+          <footer className="cs-shop__in pb-10">
+            <p className="text-support text-ink-muted">{SHOP_NOTICE}</p>
           </footer>
         </div>
       </body>

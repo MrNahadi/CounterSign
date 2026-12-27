@@ -3,10 +3,9 @@
 import { AllCommunityModule, type ColDef } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { type ReactNode, useSyncExternalStore } from "react";
-import { TABLE_CARD } from "../../src/controls";
 import { type ReasonRow, RISK_COPY, type RiskRow, type RiskView } from "../../src/risk-view";
 import { CardHeading } from "../ui";
-import { graphiteGridTheme } from "./grid-theme";
+import { useGridTheme } from "./use-grid-theme";
 
 // The Risk desk's grids in AG Grid Community, used when there's no AG Studio licence key (brief §5
 // cut line). Rendered in the browser only, like Studio (ADR 0008).
@@ -16,7 +15,7 @@ const noSubscription = () => () => {};
 const PAGE_SIZE = 20;
 // A cell class replaces the column type's own, so numbers keep AG Grid's right alignment here.
 const NUMBER_CELL = "ag-right-aligned-cell tabular-nums";
-const CODE_CELL = "font-mono text-code-sm";
+const CODE_CELL = "tabular-nums";
 
 const count = (field: keyof ReasonRow, headerName: string): ColDef<ReasonRow> => ({
   field,
@@ -79,8 +78,8 @@ function GridCard({
   children: ReactNode;
 }) {
   return (
-    <section data-graphite="table" className={TABLE_CARD} aria-label={title}>
-      <div className="px-5 pt-5 pb-4">
+    <section data-meniscus="table" className="mn-table" aria-label={title}>
+      <div className="cs-table-head">
         <CardHeading title={title} description={description} />
       </div>
       {children}
@@ -94,13 +93,14 @@ export function RiskGrids({ view }: { view: RiskView }) {
     () => true,
     () => false,
   );
+  const theme = useGridTheme();
   if (!inBrowser) return null;
   return (
     <>
       <GridCard title={RISK_COPY.reasonsTitle} description={RISK_COPY.reasonsLine}>
         <AgGridReact<ReasonRow>
           modules={modules}
-          theme={graphiteGridTheme}
+          theme={theme}
           rowData={view.reasons}
           columnDefs={reasonColumns}
           domLayout="autoHeight"
@@ -111,7 +111,7 @@ export function RiskGrids({ view }: { view: RiskView }) {
       <GridCard title={RISK_COPY.decisionsTitle} description={RISK_COPY.communityNote}>
         <AgGridReact<RiskRow>
           modules={modules}
-          theme={graphiteGridTheme}
+          theme={theme}
           rowData={view.rows}
           columnDefs={decisionColumns}
           domLayout="autoHeight"

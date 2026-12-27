@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>MenuButton preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo'},h(M.MenuButton,{label:'File',items:[{label:'Rename',icon:'pencil',hint:'F2'},{label:'Duplicate',icon:'copy',hint:'Ctrl D'},{label:'Copy link',icon:'link',hint:'Ctrl L'},'divider',{label:'Delete',icon:'trash',danger:true,hint:'Del'}]}),h(M.MenuButton,{label:'More actions',iconOnly:true,variant:'bare',items:[{label:'Rename',icon:'pencil',hint:'F2'},{label:'Duplicate',icon:'copy',hint:'Ctrl D'},{label:'Copy link',icon:'link',hint:'Ctrl L'},'divider',{label:'Delete',icon:'trash',danger:true,hint:'Del'}]}))
+  );
+</script>
+</body>
+</html>

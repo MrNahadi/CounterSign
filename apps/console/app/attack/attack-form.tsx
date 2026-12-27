@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleAlert, LoaderCircle, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useState } from "react";
 import {
   ATTACK_CHANNELS,
   ATTACK_COPY,
@@ -10,32 +10,18 @@ import {
   attackRequest,
   sendAttack,
 } from "../../src/attack";
-import {
-  ALERT,
-  button,
-  FIELD,
-  FORM,
-  ICON,
-  INPUT,
-  INPUT_HEIGHT,
-  LABEL,
-  STROKE,
-  TEXTAREA,
-} from "../../src/controls";
 import { MAX_BODY_CHARS } from "../../src/resolve-schemas";
-import { Field, Segmented } from "../inbox/inbox-header";
-import { Card } from "../ui";
+import { Segmented } from "../segmented";
+import { Button, Card, Field, Problem as ProblemLine, TextArea } from "../ui";
 
 // The visitor's attack: a sender, a channel and a message, sent to Resolve in protected mode
-// through `POST /api/attack`. Built from Graphite's Input, Textarea, Segmented control and Button
-// specs, as the inbox's composer is. On success the page opens the attack's result.
+// through `POST /api/attack`. Built from Meniscus's Field, Segmented and Button, as
+// the inbox's composer is. On success the page opens the attack's result.
 
 type Problem = { field: AttackField; problem: string } | null;
 
 export function AttackForm() {
   const router = useRouter();
-  const ids = useId();
-  const id = (name: string) => `${ids}-${name}`;
   const [channel, setChannel] = useState<"email" | "chat">("email");
   const [senderEmail, setSenderEmail] = useState("");
   const [body, setBody] = useState("");
@@ -44,11 +30,6 @@ export function AttackForm() {
   const [pending, setPending] = useState(false);
 
   const errorFor = (field: AttackField) => (problem?.field === field ? problem.problem : null);
-  const invalid = (field: AttackField) => ({
-    "aria-invalid": problem?.field === field ? true : undefined,
-    "aria-describedby": id(`${field}-help`),
-  });
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -72,88 +53,47 @@ export function AttackForm() {
 
   return (
     <Card as="section" aria-label="Write an attack">
-      <form noValidate onSubmit={submit} className="flex flex-col gap-6">
-        <div className={FORM}>
-          <div className={FIELD}>
-            <span className={LABEL}>{ATTACK_COPY.channelLabel}</span>
-            <div>
-              <Segmented
-                label={ATTACK_COPY.channelLabel}
-                options={ATTACK_CHANNELS}
-                value={channel}
-                onChange={setChannel}
-              />
-            </div>
-          </div>
-
-          <Field
-            id={id("senderEmail")}
-            label={ATTACK_COPY.senderLabel}
-            help={ATTACK_COPY.senderHelp}
-            error={errorFor("senderEmail")}
-          >
-            <input
-              id={id("senderEmail")}
-              type="email"
-              autoComplete="off"
-              placeholder="customer@example.com"
-              value={senderEmail}
-              onChange={(event) => setSenderEmail(event.target.value)}
-              className={`${INPUT} ${INPUT_HEIGHT.default}`}
-              {...invalid("senderEmail")}
-            />
-          </Field>
-
-          <Field
-            id={id("body")}
-            label={ATTACK_COPY.messageLabel}
-            help={ATTACK_COPY.messageHelp}
-            error={errorFor("body")}
-          >
-            <textarea
-              id={id("body")}
-              rows={6}
-              maxLength={MAX_BODY_CHARS}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              className={TEXTAREA}
-              {...invalid("body")}
-            />
-          </Field>
-
-          {sendError !== null ? (
-            <p role="alert" className={ALERT.danger}>
-              <CircleAlert
-                size={ICON.md}
-                strokeWidth={STROKE(ICON.md)}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              <span>{sendError}</span>
-            </p>
-          ) : null}
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4.5">
+        <div className="flex flex-col gap-1.5">
+          <span className="mn-field__label">{ATTACK_COPY.channelLabel}</span>
+          <Segmented
+            label={ATTACK_COPY.channelLabel}
+            options={ATTACK_CHANNELS}
+            value={channel}
+            onChange={setChannel}
+          />
         </div>
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            aria-busy={pending ? true : undefined}
-            disabled={pending}
-            className={button("primary", "lg", { icon: "leading" })}
-          >
-            {pending ? (
-              <LoaderCircle
-                size={ICON.lg}
-                strokeWidth={STROKE(ICON.lg)}
-                aria-hidden="true"
-                className="motion-safe:animate-[spin_800ms_linear_infinite]"
-              />
-            ) : (
-              <Send size={ICON.lg} strokeWidth={STROKE(ICON.lg)} aria-hidden="true" />
-            )}
-            {pending ? ATTACK_COPY.sending : ATTACK_COPY.send}
-          </button>
-        </div>
+        <Field
+          label={ATTACK_COPY.senderLabel}
+          hint={ATTACK_COPY.senderHelp}
+          error={errorFor("senderEmail")}
+          type="email"
+          autoComplete="off"
+          placeholder="customer@example.com"
+          value={senderEmail}
+          onChange={(event) => setSenderEmail(event.target.value)}
+        />
+        <TextArea
+          label={ATTACK_COPY.messageLabel}
+          hint={ATTACK_COPY.messageHelp}
+          error={errorFor("body")}
+          rows={8}
+          maxLength={MAX_BODY_CHARS}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+        />
+        {sendError !== null ? <ProblemLine>{sendError}</ProblemLine> : null}
+        <Button
+          type="submit"
+          variant="primary"
+          icon={Send}
+          disabled={pending}
+          state={pending ? "busy" : "idle"}
+          busyLabel={ATTACK_COPY.sending}
+          className="self-end max-rail:w-full"
+        >
+          {ATTACK_COPY.send}
+        </Button>
       </form>
     </Card>
   );

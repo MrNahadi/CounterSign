@@ -1,5 +1,5 @@
 // The Countersign mark (brand/README.md). It draws in currentColor, so its colour comes from
-// the Graphite text token on the element around it, in light and dark alike.
+// the Meniscus text token on the element around it, in light and dark alike.
 
 export function Logo({
   height = 16,

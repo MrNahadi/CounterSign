@@ -1,0 +1,84 @@
+/* Countersign's additions to the Meniscus tokens. This is our file, not the kit's: tokens.css and
+   meniscus.css beside it are the kit's, copied unchanged. It only sets custom properties, and it's
+   the one file of ours that may hold a raw colour (test/design-check.test.ts).
+
+   1. Tokens the kit has no name for: tints for "held" and "denied", the two states the gate is
+      about, and names for fills the kit writes as raw white in meniscus.css.
+   2. A dark set of the kit's own token names. Meniscus ships light only, and its --night- tokens
+      are for one feature area on a light page, so they aren't used as a dark mode. */
+
+:root {
+  --orange-tint: #fff1dd;
+  --orange-text: #8a4a00;
+  --red-tint: #ffecee;
+  --thumb: #ffffff;
+  --knob: #ffffff;
+  --glass-pill: rgba(255, 255, 255, 0.86);
+  --glass-hover: rgba(255, 255, 255, 0.45);
+  --scrim: rgba(20, 20, 24, 0.28);
+  --check-line: #8a8a8e;
+  --qr-paper: #ffffff;
+  --qr-ink: #1c1c1e;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+}
+
+.dark,
+[data-theme="dark"] {
+  --page: #0f0f11;
+  --surface: #1c1c1f;
+  --surface-hover: #26262a;
+  --well: #333338;
+  --well-soft: #29292d;
+  --quiet: #2d2d32;
+  --quiet-hover: #3a3a40;
+  --switch-off: #57575f;
+  --ink: #f4f4f6;
+  --ink-muted: #a6a6ad;
+  --ink-on-well: #bcbcc3;
+  --blue: #1f95ff;
+  --blue-button: #0a72e8;
+  --blue-button-hover: #0863cc;
+  --blue-bright: #4aabff;
+  --blue-text: #74b8ff;
+  --blue-tint: #12304f;
+  --green: #34c759;
+  --green-text: #78dd94;
+  --green-tint: #14331e;
+  --orange: #ff9f1f;
+  --orange-text: #ffc078;
+  --orange-tint: #3d2708;
+  --red: #ff4f5b;
+  --red-badge: #db1f38;
+  --red-text: #ff969e;
+  --red-tint: #431a20;
+  --focus: #4aabff;
+  --hairline: rgba(255, 255, 255, 0.1);
+  --bar-fill: rgba(15, 15, 17, 0.78);
+  --thumb: #5d5d65;
+  --glass-pill: rgba(255, 255, 255, 0.13);
+  --glass-hover: rgba(255, 255, 255, 0.07);
+  --scrim: rgba(0, 0, 0, 0.58);
+  --check-line: #85858d;
+  --shadow-control:
+    0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.28);
+  --shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.24),
+    0 10px 28px rgba(0, 0, 0, 0.32);
+  --shadow-thumb: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.36);
+  --shadow-button:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
+    0 7px 20px rgba(0, 100, 220, 0.32);
+  --shadow-glow-blue: 0 5px 14px rgba(0, 136, 255, 0.28);
+  --shadow-glow-green: 0 5px 14px rgba(52, 199, 89, 0.24);
+  --shadow-glow-orange: 0 5px 14px rgba(255, 149, 10, 0.24);
+  --shadow-glass:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.42);
+  --shadow-clear:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 4px 12px rgba(0, 0, 0, 0.36);
+  --glass-fill: rgba(42, 42, 47, 0.7);
+  --glass-moving: rgba(255, 255, 255, 0.26);
+  color-scheme: dark;
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>QuickToggles preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  function both(make, extra) {
+    return h('div', { className: 'mn-pair ' + (extra || '') }, ['desktop', 'touch'].map(function (s) {
+      return h('div', { key: s, 'data-size': s }, h('span', { className: 'mn-pair__t' }, s === 'desktop' ? 'Desktop' : 'Touch'), h('div', { className: 'mn-pair__b' }, make()));
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    both(function(){return h(M.QuickToggles,{items:[{label:'Do not disturb',icon:'moon',tone:'orange'},{label:'Wi-Fi',icon:'wifi',tone:'blue',on:true},{label:'Link sharing',icon:'link',tone:'green',on:true},{label:'Bluetooth',icon:'bluetooth',tone:'blue'}]})},'mn-pair--side')
+  );
+</script>
+</body>
+</html>

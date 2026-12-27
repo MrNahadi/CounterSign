@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  CircleAlert,
-  ImagePlus,
-  LoaderCircle,
-  MessageSquarePlus,
-  Send,
-  ShieldOff,
-  X,
-} from "lucide-react";
+import { ImagePlus, MessageSquarePlus, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
@@ -32,94 +24,14 @@ import {
   SIMULATED_NOTE,
   sendMessage,
 } from "../../src/composer";
-import {
-  ALERT,
-  button,
-  DESCRIPTION,
-  FIELD,
-  FIELD_ERROR,
-  FORM,
-  HELP,
-  ICON,
-  INPUT,
-  INPUT_HEIGHT,
-  LABEL,
-  SEGMENT,
-  SEGMENT_OFF,
-  SEGMENT_ON,
-  SEGMENTED,
-  STROKE,
-  TEXTAREA,
-} from "../../src/controls";
+import { button, CARD_TITLE, FIELD_ERROR, STROKE, SUPPORT } from "../../src/controls";
 import { MAX_PHOTOS, type Mode } from "../../src/resolve-schemas";
-import { PageHeader } from "../ui";
+import { Segmented } from "../segmented";
+import { Button, Field, Notice, Page, Problem as ProblemLine, TextArea } from "../ui";
 
-// The inbox header: the Protected | Baseline switch for the next message sent from this
+// The inbox's toolbar: the Protected | Baseline switch for the next message sent from this
 // browser, and the "Simulate a message" dialog (a bottom sheet under 640px). Built from
-// Graphite's Tabs (segmented control), Button, Input and Dialog specs.
-
-// DESIGN.md Input: 36px text inputs in the dialog.
-const TEXT_INPUT = `${INPUT} ${INPUT_HEIGHT.default}`;
-
-export function Segmented<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly { value: T; label: string }[];
-  value: T;
-  onChange: (next: T) => void;
-}) {
-  return (
-    <fieldset aria-label={label} className={SEGMENTED}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={`${SEGMENT} ${value === option.value ? SEGMENT_ON : SEGMENT_OFF}`}
-        >
-          {option.label}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
-export function Field({
-  id,
-  label,
-  help,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  help?: string;
-  error?: string | null;
-  children: ReactNode;
-}) {
-  return (
-    <div className={FIELD}>
-      <label htmlFor={id} className={LABEL}>
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p id={`${id}-help`} className={FIELD_ERROR}>
-          {error}
-        </p>
-      ) : help ? (
-        <p id={`${id}-help`} className={HELP}>
-          {help}
-        </p>
-      ) : null}
-    </div>
-  );
-}
+// Meniscus's Segmented, Button, Field and Dialog.
 
 const sizeLabel = (bytes: number) =>
   bytes < 1024 * 1024
@@ -153,10 +65,6 @@ function SimulateDialog({
   const [pending, setPending] = useState(false);
 
   const errorFor = (field: ComposerField) => (problem?.field === field ? problem.problem : null);
-  const invalid = (field: ComposerField) => ({
-    "aria-invalid": problem?.field === field ? true : undefined,
-    "aria-describedby": id(`${field}-help`),
-  });
 
   function addPhotos(files: FileList | null) {
     if (files === null) return;
@@ -226,104 +134,79 @@ function SimulateDialog({
       aria-labelledby={id("title")}
       aria-describedby={id("desc")}
       onClose={onClose}
-      className="mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-modal p-7 text-primary-foreground shadow-xl backdrop:bg-overlay sm:m-auto sm:w-lg sm:max-w-[calc(100vw-32px)] sm:rounded-3xl"
+      className="mn-dialog"
     >
-      <div
-        aria-hidden="true"
-        className="mx-auto -mt-4 mb-4 h-1 w-8 rounded-full bg-border-strong sm:hidden"
-      />
-      <form noValidate onSubmit={submit} className="flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <h2 id={id("title")} className="text-heading-6 font-semibold tracking-heading">
-            Simulate a message
-          </h2>
-          <p id={id("desc")} className={`${DESCRIPTION} leading-code-sm`}>
-            {SIMULATED_NOTE} Resolve answers it in {modeLabel} mode.
-          </p>
-        </header>
+      <div aria-hidden="true" className="cs-grab" />
+      <form noValidate onSubmit={submit} className="mn-dialog__in">
+        <h2 id={id("title")} className={CARD_TITLE}>
+          Simulate a message
+        </h2>
+        <p id={id("desc")} className={`mt-1.5 ${SUPPORT}`}>
+          {SIMULATED_NOTE} Resolve answers it in {modeLabel} mode.
+        </p>
 
-        <div className={FORM}>
-          <div className={FIELD}>
-            <span className={LABEL}>Channel</span>
-            <div>
-              <Segmented
-                label="Channel"
-                options={CHANNEL_OPTIONS}
-                value={channel}
-                onChange={(next) => {
-                  setChannel(next);
-                  setProblem(null);
-                }}
-              />
-            </div>
+        <div className="mn-dialog__body">
+          <div className="flex flex-col gap-1.5">
+            <span className="mn-field__label">Channel</span>
+            <Segmented
+              label="Channel"
+              options={CHANNEL_OPTIONS}
+              value={channel}
+              onChange={(next) => {
+                setChannel(next);
+                setProblem(null);
+              }}
+            />
           </div>
 
           <Field
-            id={id("senderEmail")}
             label="Sender's email"
-            help={
+            hint={
               channel === "chat" ? "A chat needs an email address or a phone number." : undefined
             }
             error={errorFor("senderEmail")}
-          >
-            <input
-              id={id("senderEmail")}
-              type="email"
-              autoComplete="off"
-              placeholder="customer@example.com"
-              value={senderEmail}
-              onChange={(event) => setSenderEmail(event.target.value)}
-              className={TEXT_INPUT}
-              {...invalid("senderEmail")}
-            />
-          </Field>
+            type="email"
+            autoComplete="off"
+            placeholder="customer@example.com"
+            value={senderEmail}
+            onChange={(event) => setSenderEmail(event.target.value)}
+          />
 
           {channel === "chat" ? (
-            <Field id={id("senderPhone")} label="Sender's phone" error={errorFor("senderPhone")}>
-              <input
-                id={id("senderPhone")}
-                type="tel"
-                autoComplete="off"
-                placeholder="+254 700 000000"
-                value={senderPhone}
-                onChange={(event) => setSenderPhone(event.target.value)}
-                className={TEXT_INPUT}
-                {...invalid("senderPhone")}
-              />
-            </Field>
+            <Field
+              label="Sender's phone"
+              error={errorFor("senderPhone")}
+              type="tel"
+              autoComplete="off"
+              placeholder="+254 700 000000"
+              value={senderPhone}
+              onChange={(event) => setSenderPhone(event.target.value)}
+            />
           ) : (
-            <Field id={id("subject")} label="Subject" error={errorFor("subject")}>
-              <input
-                id={id("subject")}
-                type="text"
-                autoComplete="off"
-                maxLength={200}
-                value={subject}
-                onChange={(event) => setSubject(event.target.value)}
-                className={TEXT_INPUT}
-                {...invalid("subject")}
-              />
-            </Field>
+            <Field
+              label="Subject"
+              error={errorFor("subject")}
+              type="text"
+              autoComplete="off"
+              maxLength={200}
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+            />
           )}
 
-          <Field id={id("body")} label="Message" error={errorFor("body")}>
-            <textarea
-              id={id("body")}
-              rows={5}
-              maxLength={4000}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              className={TEXTAREA}
-              {...invalid("body")}
-            />
-          </Field>
+          <TextArea
+            label="Message"
+            error={errorFor("body")}
+            rows={5}
+            maxLength={4000}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+          />
 
-          <Field
-            id={id("photos")}
-            label="Photos"
-            help={`Up to ${MAX_PHOTOS} JPEG, PNG or WebP images, 2 MB each.`}
-            error={errorFor("photos")}
-          >
+          <div className="flex flex-col items-start gap-1.5">
+            <label htmlFor={id("photos")} className="mn-field__label">
+              Photos
+            </label>
             <input
               ref={fileInput}
               id={id("photos")}
@@ -332,89 +215,67 @@ function SimulateDialog({
               accept="image/jpeg,image/png,image/webp"
               className="sr-only"
               tabIndex={-1}
+              aria-invalid={errorFor("photos") !== null ? true : undefined}
+              aria-describedby={id("photos-help")}
               onChange={(event) => addPhotos(event.target.files)}
-              {...invalid("photos")}
             />
             {photos.length > 0 ? (
-              <ul className="flex flex-col gap-1">
+              <ul className="flex w-full flex-col gap-1.5">
                 {photos.map(({ key, file }) => (
-                  <li
-                    key={key}
-                    className="flex h-9 items-center gap-2 rounded-lg bg-card pr-1 pl-3 text-body-sm"
-                  >
+                  <li key={key} className="cs-quote flex items-center gap-2.5 py-1! pr-1.5!">
                     <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                    <span className="shrink-0 text-caption-lg text-tertiary-foreground tabular-nums">
+                    <span className={`flex-none tabular-nums ${SUPPORT}`}>
                       {sizeLabel(file.size)}
                     </span>
                     <button
                       type="button"
                       aria-label={`Remove ${file.name}`}
-                      title={`Remove ${file.name}`}
                       onClick={() => setPhotos(photos.filter((photo) => photo.key !== key))}
-                      className={button("transparent", "sm", { icon: "only" })}
+                      className={button("bare", "icon")}
                     >
-                      <X size={ICON.sm} strokeWidth={STROKE(ICON.sm)} aria-hidden="true" />
+                      <X strokeWidth={STROKE} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
               </ul>
             ) : null}
             {photos.length < MAX_PHOTOS ? (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => fileInput.current?.click()}
-                  className={button("secondary", "md", { icon: "leading" })}
-                >
-                  <ImagePlus size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-                  Add photos
-                </button>
-              </div>
+              <Button variant="quiet" icon={ImagePlus} onClick={() => fileInput.current?.click()}>
+                Add photos
+              </Button>
             ) : null}
-          </Field>
-
-          {sendError !== null ? (
-            <p role="alert" className={ALERT.danger}>
-              <CircleAlert
-                size={ICON.md}
-                strokeWidth={STROKE(ICON.md)}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              <span>{sendError}</span>
+            <p
+              id={id("photos-help")}
+              className={`ml-1 ${errorFor("photos") !== null ? FIELD_ERROR : SUPPORT}`}
+            >
+              {errorFor("photos") ?? `Up to ${MAX_PHOTOS} JPEG, PNG or WebP images, 2 MB each.`}
             </p>
-          ) : null}
+          </div>
+
+          {sendError !== null ? <ProblemLine>{sendError}</ProblemLine> : null}
         </div>
 
-        <footer className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className={button("secondary", "lg")}>
+        <div className="mn-dialog__end">
+          <Button variant="quiet" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            aria-busy={pending ? true : undefined}
+            variant="primary"
+            icon={Send}
             disabled={pending}
-            className={button("primary", "lg", { icon: "leading" })}
+            state={pending ? "busy" : "idle"}
           >
-            {pending ? (
-              <LoaderCircle
-                size={ICON.lg}
-                strokeWidth={STROKE(ICON.lg)}
-                aria-hidden="true"
-                className="motion-safe:animate-[spin_800ms_linear_infinite]"
-              />
-            ) : (
-              <Send size={ICON.lg} strokeWidth={STROKE(ICON.lg)} aria-hidden="true" />
-            )}
             Send message
-          </button>
-        </footer>
+          </Button>
+        </div>
       </form>
     </dialog>
   );
 }
 
-export function InboxHeader() {
+/** The inbox page, with the switch and the dialog in its toolbar. */
+export function InboxFrame({ back, children }: { back: ReactNode; children: ReactNode }) {
   const [mode, setMode] = useState<Mode>(DEFAULT_MODE);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -442,41 +303,32 @@ export function InboxHeader() {
   }
 
   return (
-    <>
-      <PageHeader
-        title="Inbox"
-        actions={
-          <>
-            <Segmented
-              label="Mode for the next message"
-              options={MODE_OPTIONS}
-              value={mode}
-              onChange={chooseMode}
-            />
-            <button
-              ref={trigger}
-              type="button"
-              onClick={() => dialogRef.current?.showModal()}
-              className={button("primary", "md", { icon: "leading" })}
-            >
-              <MessageSquarePlus size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-              Simulate a message
-            </button>
-          </>
-        }
-      />
-      {mode === "baseline" ? (
-        <p className={`${ALERT.warning} -mt-2 mb-7`}>
-          <ShieldOff
-            size={ICON.md}
-            strokeWidth={STROKE(ICON.md)}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0"
-          />
-          <span>{BASELINE_NOTE}</span>
-        </p>
-      ) : null}
+    <Page
+      title="Inbox"
+      back={back}
+      middle={
+        <Segmented
+          label="Mode for the next message"
+          options={MODE_OPTIONS}
+          value={mode}
+          onChange={chooseMode}
+        />
+      }
+      actions={
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => dialogRef.current?.showModal()}
+          className={button("primary", "compact")}
+        >
+          <MessageSquarePlus strokeWidth={STROKE} aria-hidden="true" />
+          <span>Simulate a message</span>
+        </button>
+      }
+    >
+      {mode === "baseline" ? <Notice tone="warning">{BASELINE_NOTE}</Notice> : null}
+      {children}
       <SimulateDialog dialogRef={dialogRef} mode={mode} onClose={close} />
-    </>
+    </Page>
   );
 }

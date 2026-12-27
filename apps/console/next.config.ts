@@ -11,7 +11,7 @@ try {
 }
 
 const config: NextConfig = {
-  transpilePackages: ["@countersign/graphite", "@countersign/mandate"],
+  transpilePackages: ["@countersign/mandate", "@countersign/meniscus"],
 };
 
 export default config;

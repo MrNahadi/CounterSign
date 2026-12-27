@@ -1,0 +1,1121 @@
+/* Countersign's component styles, loaded after the kit's meniscus.css and in the same layer.
+   Colours, corners, shadows, sizes and springs come from tokens, never raw values.
+
+   It does three things. It gives links the kit's button, sidebar, tab and segment styles, because
+   the kit draws those on <button> and ours navigate. It points the few fills the kit writes as raw
+   white at theme.css, so dark works. And it adds the parts a review console needs that the kit
+   doesn't have: a page that scrolls as a document, fact rows, quotes, alerts and phone sheets. */
+
+/* ── Base ── */
+::selection {
+  background: var(--blue-tint);
+  color: var(--blue-text);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+[class^="mn-"] button:focus-visible,
+button[class^="mn-"]:focus-visible {
+  outline-offset: 3px;
+}
+[class^="mn-"] button:disabled,
+button[class^="mn-"]:disabled {
+  cursor: not-allowed;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+code {
+  font-family: inherit;
+}
+
+/* ── Buttons, and links that look like them ── */
+button.mn-button,
+a.mn-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: var(--mn-h);
+  padding: 0 var(--mn-btn-x);
+  border-radius: var(--radius-full);
+  font-size: var(--mn-text);
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+  transition:
+    transform var(--dur-control) var(--spring-control),
+    background var(--dur-tint) ease;
+}
+.mn-button > svg,
+.mn-iconbutton > svg {
+  flex: none;
+  width: var(--mn-ico);
+  height: var(--mn-ico);
+}
+a.mn-button--plain {
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+}
+a.mn-button--quiet {
+  background: var(--quiet);
+}
+button.mn-button--primary,
+a.mn-button--primary {
+  background: var(--blue-button);
+  color: var(--on-fill);
+  font-weight: 600;
+  box-shadow: var(--shadow-button);
+  padding: 0 var(--mn-btn-xp);
+}
+/* A destructive action: the kit has no red button, so it's the plain one with red-text. */
+button.mn-button--danger,
+a.mn-button--danger {
+  background: var(--surface);
+  color: var(--red-text);
+  box-shadow: var(--shadow-control);
+  font-weight: 600;
+}
+/* The answer to a held payment. 44px at every size, so it's as easy to hit in a window. */
+button.mn-button--answer {
+  height: var(--touch-control);
+  font-size: var(--touch-text);
+}
+.mn-button[data-state="busy"] > :not(.mn-button__over) {
+  visibility: hidden;
+}
+.mn-button__over {
+  display: grid;
+  place-items: center;
+  inset: 0;
+}
+a.mn-iconbutton {
+  position: relative;
+  width: var(--mn-h);
+  height: var(--mn-h);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+  transition:
+    transform var(--dur-control) var(--spring-control),
+    background var(--dur-tint) ease;
+}
+a.mn-iconbutton--bare {
+  background: transparent;
+  box-shadow: none;
+}
+button.mn-iconbutton--primary {
+  background: var(--blue-button);
+  color: var(--on-fill);
+  box-shadow: var(--shadow-button);
+}
+
+.cs-link {
+  color: var(--blue-text);
+  font-weight: 550;
+  border-radius: 4px;
+}
+
+/* ── Tags ── */
+.mn-tag {
+  gap: 6px;
+  flex: none;
+}
+.mn-tag > svg {
+  width: 13px;
+  height: 13px;
+}
+.mn-tag--warning {
+  background: var(--orange-tint);
+  color: var(--orange-text);
+}
+.mn-tag--danger {
+  background: var(--red-tint);
+  color: var(--red-text);
+}
+.cs-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cs-breathe 1.6s ease infinite;
+}
+@keyframes cs-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* A reason code, a tool name or an ID: a small grey key, in Inter like everything else. */
+.cs-code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--well-soft);
+  color: var(--ink-on-well);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  /* Moves to the next line whole, and only breaks if it is wider than the line. */
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (min-width: 640px) {
+  .mn-table td .cs-code {
+    white-space: nowrap;
+  }
+}
+.cs-id {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ── Segmented control ── */
+.mn-seg {
+  flex: none;
+}
+.mn-seg__thumb {
+  background: var(--thumb);
+}
+.mn-seg.is-moving .mn-seg__thumb {
+  background: var(--glass-moving);
+  box-shadow: var(--shadow-clear);
+  transform: translateX(calc(var(--i) * 100%)) scale(1.06, 1.18);
+}
+.mn-seg a {
+  position: relative;
+  height: var(--mn-seg-h);
+  padding: 0 var(--mn-seg-x);
+  border-radius: calc(var(--mn-seg-h) / 2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 550;
+  font-size: var(--mn-text);
+  white-space: nowrap;
+}
+.mn-seg a:focus-visible,
+.mn-seg button:focus-visible {
+  outline-offset: 2px;
+}
+.mn-seg svg {
+  width: var(--mn-ico);
+  height: var(--mn-ico);
+}
+.cs-count {
+  font-weight: 450;
+  color: var(--ink-on-well);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  /* Four counted views share a phone's width: a size down, so the words keep apart. */
+  .mn-seg--counts {
+    --mn-seg-x: 2px;
+  }
+  .mn-seg--counts a {
+    gap: 4px;
+    font-size: var(--mn-sub);
+  }
+}
+@media (max-width: 374px) {
+  .mn-seg--counts .cs-count {
+    display: none;
+  }
+}
+.mn-seg--icons {
+  width: max-content;
+  --mn-seg-x: 9px;
+}
+
+/* ── Fields ── */
+.mn-field__box > textarea {
+  display: block;
+  width: 100%;
+  min-height: 112px;
+  padding: var(--cs-area-p, 2px 0 6px);
+  border: 0;
+  border-radius: 16px;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+  background: var(--mn-fi-bg);
+  box-shadow: var(--mn-fi-sh);
+  color: inherit;
+  font-size: var(--mn-fi-t);
+  font-weight: 400;
+  line-height: 1.5;
+  transition: box-shadow var(--dur-tint) ease;
+}
+.mn-field__box textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+.mn-field__box:focus-within > textarea {
+  box-shadow: var(--mn-fi-focus);
+}
+.mn-field__box > input {
+  color: inherit;
+}
+.mn-field__box > input:disabled,
+.mn-field__box > textarea:disabled {
+  opacity: 0.42;
+}
+.mn-field.is-error .mn-field__box > textarea {
+  box-shadow: var(--mn-fi-err);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cs-area-p: 10px 14px;
+  }
+}
+.mn-field__label {
+  margin-left: 4px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.mn-search {
+  max-width: none;
+}
+.mn-search > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--mn-h);
+  height: var(--mn-h);
+  margin: 0 -8px 0 -13px;
+  border-radius: 50%;
+}
+.mn-search svg {
+  flex: none;
+  width: var(--mn-ico);
+  height: var(--mn-ico);
+}
+
+/* ── Cards ── */
+.mn-card {
+  min-width: 0;
+}
+.cs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mn-gap);
+  min-width: 0;
+}
+/* What someone wrote, set back into the card. A recess, not a second card: no shadow. */
+.cs-quote {
+  padding: 12px 14px;
+  border-radius: calc(var(--mn-card-r) - 6px);
+  background: var(--well-soft);
+  color: var(--ink);
+}
+.cs-quote .cs-code {
+  background: var(--well);
+}
+.cs-sub {
+  font-size: var(--mn-sub);
+  line-height: 1.42;
+  color: var(--ink-muted);
+}
+.cs-quote .cs-sub {
+  color: var(--ink-on-well);
+}
+.cs-rule {
+  border-top: 1px solid var(--well);
+}
+
+/* Label and value rows, the kit's SettingRow for facts that are read, not set. */
+.cs-facts {
+  display: flex;
+  flex-direction: column;
+}
+.cs-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 0;
+}
+.cs-facts > div + div {
+  border-top: 1px solid var(--well);
+}
+.cs-facts > div:first-child {
+  padding-top: 2px;
+}
+.cs-facts > div:last-child {
+  padding-bottom: 0;
+}
+.cs-facts dt {
+  flex: none;
+  color: var(--ink-muted);
+}
+.cs-facts dd {
+  min-width: 0;
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* A tinted line that says something needs attention. It sits on the page or in a card. */
+.cs-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 16px 11px 13px;
+  border-radius: 18px;
+  background: var(--well);
+  color: var(--ink);
+  font-weight: 500;
+}
+.cs-alert > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.cs-alert--positive {
+  background: var(--green-tint);
+  color: var(--green-text);
+}
+.cs-alert--warning {
+  background: var(--orange-tint);
+  color: var(--orange-text);
+}
+.cs-alert--danger {
+  background: var(--red-tint);
+  color: var(--red-text);
+}
+.cs-alert--info {
+  background: var(--blue-tint);
+  color: var(--blue-text);
+}
+
+/* A round icon with a state colour, from the kit's Notice. The words beside it name the state. */
+.cs-dot {
+  width: var(--cs-dot, 34px);
+  height: var(--cs-dot, 34px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--well);
+  color: var(--ink-on-well);
+}
+.cs-dot > svg {
+  width: 50%;
+  height: 50%;
+}
+.cs-dot--blue {
+  background: var(--blue);
+  color: var(--on-fill);
+}
+.cs-dot--green {
+  background: var(--green);
+  color: var(--on-fill);
+}
+.cs-dot--orange {
+  background: var(--orange);
+  color: var(--on-fill);
+}
+.cs-dot--red {
+  background: var(--red);
+  color: var(--on-fill);
+}
+
+.cs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 44px 24px 48px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.cs-empty > p {
+  max-width: 46ch;
+  text-wrap: balance;
+}
+
+/* ── Tables ── */
+.mn-table {
+  position: relative;
+}
+.mn-table tbody td,
+.mn-table tbody th {
+  padding: 9px 12px;
+  vertical-align: top;
+}
+.mn-table thead th.is-end {
+  text-align: right;
+}
+.mn-table tbody td.is-strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+.mn-table--middle tbody td {
+  vertical-align: middle;
+}
+.cs-table-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 12px 13px;
+}
+/* Under 640px a table that opts in turns each row into two or three lines, so a phone never has
+   to scroll a table sideways to read an amount. */
+@media (max-width: 639px) {
+  .cs-table-list table,
+  .cs-table-list tbody {
+    display: block;
+  }
+  .cs-table-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-table-list tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
+    padding: 13px 12px;
+  }
+  .cs-table-list tbody tr + tr {
+    border-top: 1px solid var(--well);
+  }
+  .cs-table-list tbody td {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+  .cs-table-list tbody td:empty {
+    display: none;
+  }
+  .cs-table-list.mn-table tbody tr > :first-child,
+  .cs-table-list.mn-table tbody tr > :last-child {
+    border-radius: 0;
+  }
+}
+
+/* ── The window ── The kit's AppShell, but the page scrolls as a document: a phone's address bar
+   folds away, find-in-page and printing work, and the sidebar and toolbar stay put by themselves. */
+.cs-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.cs-main {
+  min-width: 0;
+}
+.cs-bar.mn-bar {
+  padding: 0 max(20px, calc((100% - var(--layout-content)) / 2));
+}
+.cs-bar .mn-bar__t {
+  flex: 1 1 auto;
+}
+.cs-bar .mn-bar__c {
+  flex: none;
+}
+.cs-bar h1.mn-title {
+  text-wrap: nowrap;
+}
+.cs-body {
+  padding: 8px max(20px, calc((100% - var(--layout-content)) / 2)) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mn-gap) + 8px);
+}
+.cs-side {
+  display: none;
+}
+.cs-side .mn-side {
+  width: 100%;
+  background: none;
+  box-shadow: none;
+  padding-top: 4px;
+}
+.cs-side .mn-side__pill {
+  top: 4px;
+}
+.mn-side a {
+  position: relative;
+  width: 100%;
+  height: var(--mn-nav);
+  padding: 0 11px;
+  border-radius: calc(var(--mn-card-r) - 8px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--dur-tint) ease;
+}
+.mn-side a svg {
+  flex: none;
+  width: var(--mn-ico);
+  height: var(--mn-ico);
+}
+.mn-side a:focus-visible {
+  outline-offset: -2px;
+}
+.mn-side a[aria-current] {
+  color: var(--blue-text);
+  font-weight: 600;
+}
+.mn-side a[aria-current] .mn-side__count {
+  color: var(--blue-text);
+}
+.cs-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 19px 5px;
+}
+.cs-foot {
+  margin-top: auto;
+  padding: 6px 12px;
+}
+.cs-side .cs-rail-only {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .cs-shell {
+    grid-template-columns: calc(var(--layout-rail) + 10px) minmax(0, 1fr);
+  }
+  .cs-side {
+    position: sticky;
+    top: 10px;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: calc(100dvh - 20px);
+    margin: 10px 0 10px 10px;
+    padding: 10px 0 8px;
+    border-radius: var(--mn-card-r);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .cs-tabs.mn-tabs {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .cs-brand {
+    justify-content: center;
+    padding: 7px 0 5px;
+  }
+  .cs-side .mn-side a {
+    justify-content: center;
+    padding: 0;
+  }
+  .cs-side .mn-side__t,
+  .cs-brand__t,
+  .cs-side .mn-side__count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-foot {
+    padding: 6px 0;
+    display: grid;
+    place-items: center;
+  }
+  .cs-foot .cs-side-only {
+    display: none;
+  }
+  .cs-side .cs-rail-only {
+    display: inline-grid;
+  }
+}
+@media (min-width: 900px) {
+  .cs-shell {
+    grid-template-columns: calc(var(--layout-sidebar) + 10px) minmax(0, 1fr);
+  }
+  .cs-side {
+    overflow: hidden auto;
+  }
+  .cs-side [data-tip]::after {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .cs-bar.mn-bar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
+    gap: 8px;
+  }
+  .cs-bar h1.mn-title {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .cs-bar > nav {
+    margin-left: -12px;
+  }
+  .cs-body {
+    padding: 8px 16px calc(116px + env(safe-area-inset-bottom, 0px));
+  }
+  /* A toolbar button keeps its icon and becomes round. Its words stay for screen readers. */
+  .cs-compact.mn-button {
+    width: var(--mn-h);
+    padding: 0;
+  }
+  .cs-compact > span:not(.mn-button__over) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The tab bar: glass, because the page scrolls under it. */
+.cs-tabs.mn-tabs {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  width: auto;
+}
+.mn-tabs__pill {
+  background: var(--glass-pill);
+}
+.mn-tabs__bar a,
+.mn-tabs__bar button {
+  position: relative;
+  min-width: 0;
+  height: var(--mn-tab-h);
+  border-radius: calc(var(--mn-tab-h) / 2);
+  display: flex;
+  flex-direction: var(--mn-tab-dir);
+  align-items: center;
+  justify-content: center;
+  gap: var(--mn-tab-g);
+  font-size: var(--mn-tab-t);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.mn-tabs__bar :is(a, button) svg {
+  width: var(--mn-tab-i);
+  height: var(--mn-tab-i);
+}
+.mn-tabs__bar a:focus-visible,
+.mn-tabs__bar button:focus-visible {
+  outline-offset: -3px;
+}
+.mn-tabs__bar [aria-current] {
+  color: var(--blue-text);
+}
+.cs-tab-icon {
+  position: relative;
+  display: grid;
+}
+.cs-tab-icon .mn-badge {
+  top: -7px;
+  right: -11px;
+}
+.cs-side .mn-badge {
+  top: 1px;
+  right: 7px;
+}
+
+/* The name of an icon-only control, after 450ms. Its aria-label says the same thing. */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  left: calc(100% + 10px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+[data-tip-side="below"]::after {
+  left: auto;
+  right: 0;
+  top: calc(100% + 8px);
+  translate: none;
+}
+[data-tip-side="above"]::after {
+  left: 50%;
+  top: auto;
+  bottom: calc(100% + 10px);
+  translate: -50% 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 450ms;
+  }
+}
+
+/* A list or a set of cards beside its details, from 1100px. */
+.cs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--mn-gap) + 8px);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .cs-split {
+    grid-template-columns: minmax(0, 1fr) var(--layout-inspector);
+    gap: 20px;
+  }
+  .cs-split--form {
+    grid-template-columns: minmax(0, var(--layout-reading)) minmax(var(--layout-inspector), 1fr);
+  }
+  .cs-split > aside {
+    position: sticky;
+    top: calc(var(--layout-toolbar) + 8px);
+  }
+}
+/* Details taller than a window scroll with the page. */
+.cs-split.cs-split--long > aside {
+  position: static;
+}
+/* Two columns of the same weight. */
+.cs-halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 20px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .cs-halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The other way round: a list you choose from, then what you chose. */
+.cs-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .cs-pick {
+    grid-template-columns: var(--layout-inspector) minmax(0, 1fr);
+  }
+  .cs-pick > :first-child {
+    position: sticky;
+    top: calc(var(--layout-toolbar) - 4px);
+    max-height: calc(100dvh - var(--layout-toolbar) - 24px);
+    overflow: auto;
+    /* Room for the card's shadow, which a scrolling box would cut off. */
+    margin: -12px -20px -32px;
+    padding: 12px 20px 32px;
+  }
+}
+@media (min-width: 1100px) {
+  .cs-pick {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+
+/* Approve and Deny, after everything the answer rests on. */
+.cs-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* Rows you can open, in one card: the inbox list and the More sheet. */
+.cs-rows {
+  padding: 7px;
+  border-radius: var(--mn-card-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.cs-rows a {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: calc(var(--mn-card-r) - 7px);
+  transition: background var(--dur-tint) ease;
+}
+.cs-rows a:focus-visible {
+  outline-offset: -2px;
+}
+.cs-rows a[aria-current] {
+  background: var(--blue-tint);
+  color: var(--blue-text);
+}
+.cs-rows a[aria-current] .cs-sub {
+  color: var(--blue-text);
+}
+
+/* ── The customer's chat ── */
+.cs-chat {
+  min-height: 100dvh;
+  font-size: var(--mn-text);
+}
+.cs-chat__bar.mn-bar {
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, calc((100% - 480px) / 2)) 8px;
+}
+.cs-chat__page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 512px;
+  margin: 0 auto;
+  padding: 8px 16px calc(112px + env(safe-area-inset-bottom, 0px));
+}
+.cs-bubble {
+  max-width: 84%;
+  padding: 11px 16px;
+  border-radius: 24px 24px 24px 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.cs-bubble--own {
+  border-radius: 24px 24px 8px;
+  background: var(--blue-button);
+  color: var(--on-fill);
+  box-shadow: none;
+}
+.cs-composer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 508px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+.cs-composer__pill {
+  padding: 6px;
+  border-radius: 28px;
+  background: var(--glass-pill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.cs-composer__pill:focus-within {
+  box-shadow:
+    var(--shadow-glass),
+    0 0 0 2px var(--focus);
+}
+.cs-composer__input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+}
+.cs-composer__input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* ── The shop ── */
+.cs-shop {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.cs-shop__in {
+  width: 100%;
+  max-width: calc(1080px + 40px);
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+.cs-shop__bar.mn-bar {
+  padding: 0 max(20px, calc((100% - 1080px) / 2));
+}
+.cs-product {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 8px 8px 18px;
+  border-radius: var(--mn-card-r);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--dur-control) var(--spring-control),
+    background var(--dur-tint) ease;
+}
+.cs-product:active {
+  transform: scale(0.98);
+}
+.cs-product__art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--mn-card-r) - 8px);
+  background: var(--well-soft);
+  color: var(--ink-on-well);
+}
+.cs-product .cs-product__art > svg {
+  /* One line weight at any size. */
+  --cs-line: 1.6px;
+  width: 34%;
+  height: 34%;
+  max-width: 128px;
+}
+.cs-product__art > svg * {
+  stroke-width: var(--cs-line);
+  vector-effect: non-scaling-stroke;
+}
+.cs-product__t {
+  padding: 0 10px;
+}
+
+/* ── Dialogs, which rise from the bottom as a sheet on a phone ── */
+dialog.mn-dialog {
+  margin: auto;
+}
+dialog.mn-dialog::backdrop {
+  background: var(--scrim);
+}
+.cs-grab {
+  display: none;
+}
+@media (max-width: 639px) {
+  dialog.mn-dialog {
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 60px);
+    margin: auto 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-radius: 32px;
+  }
+  dialog.mn-dialog[open] {
+    animation: cs-rise var(--dur-panel) var(--spring-panel);
+  }
+  .cs-grab {
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 10px auto -6px;
+    border-radius: 3px;
+    background: var(--switch-off);
+  }
+  .mn-dialog__end {
+    flex-direction: column-reverse;
+  }
+  .mn-dialog__end > .mn-button {
+    width: 100%;
+  }
+}
+@keyframes cs-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ── Kit fills written as raw values, by name so dark works ── */
+.mn-switch__thumb {
+  background: var(--knob);
+}
+.mn-check__box {
+  box-shadow: inset 0 0 0 1.5px var(--check-line);
+}
+.mn-prog__track {
+  height: 6px;
+}
+
+/* ── Under a mouse pointer ── */
+@media (hover: hover) {
+  a.mn-button--plain:hover,
+  a.mn-iconbutton:not(.mn-iconbutton--bare):hover,
+  button.mn-button--danger:hover:not(:disabled),
+  a.mn-button--danger:hover {
+    background: var(--surface-hover);
+  }
+  a.mn-button--quiet:hover {
+    background: var(--quiet-hover);
+  }
+  a.mn-button--bare:hover,
+  a.mn-iconbutton--bare:hover {
+    background: var(--quiet);
+  }
+  a.mn-button--primary:hover,
+  button.mn-iconbutton--primary:hover:not(:disabled) {
+    background: var(--blue-button-hover);
+  }
+  .mn-side a:not([aria-current]):hover,
+  .cs-rows a:not([aria-current]):hover {
+    background: var(--well-soft);
+  }
+  .mn-seg a:not([aria-current]):hover,
+  .mn-seg button:not([aria-pressed="true"]):hover {
+    background: var(--glass-hover);
+  }
+  .cs-product:hover {
+    background: var(--surface-hover);
+  }
+  .cs-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mn-search:hover:not(:focus-within) {
+    background: var(--quiet-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion beats every other rule. */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion beats every other rule. */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion beats every other rule. */
+    scroll-behavior: auto !important;
+  }
+}
+
+/* AG Grid's header, set in the card like the kit's own table header. */
+.mn-table .ag-header {
+  border-radius: calc(var(--mn-card-r) - 7px);
+  overflow: hidden;
+}

@@ -1,0 +1,153 @@
+/* Meniscus tokens, made from tokens.json */
+
+@font-face { font-family: Inter; src: url('../fonts/Inter-Latin.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Inter; src: url('../fonts/Inter-LatinExt.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* Type */
+  --font-sans: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  /* Colour */
+  --page: #f8f8f8;
+  --surface: #ffffff;
+  --surface-hover: #f4f4f6;
+  --well: #ececee;
+  --well-soft: #f1f1f3;
+  --quiet: #e9e9eb;
+  --quiet-hover: #dcdce0;
+  --switch-off: #bfbfc3;
+  --ink: #1c1c1e;
+  --ink-muted: #6c6c70;
+  --ink-on-well: #5f5f64;
+  --blue: #0088ff;
+  --blue-button: #0a72e8;
+  --blue-button-hover: #0863cc;
+  --blue-bright: #1f95ff;
+  --blue-text: #0a63cc;
+  --blue-tint: #e5f1ff;
+  --green: #34c759;
+  --green-text: #1c7238;
+  --green-tint: #eaf9ee;
+  --orange: #ff950a;
+  --red: #ff3e4b;
+  --red-badge: #db1f38;
+  --red-text: #c4162a;
+  --on-fill: #ffffff;
+  --focus: #0088ff;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --bar-fill: rgba(248, 248, 248, 0.78);
+  --night-top: #1e1e20;
+  --night-ground: #111111;
+  --night-panel-top: #454447;
+  --night-panel: #38383a;
+  --night-rim: #d2d1d4;
+  --night-island: #000000;
+  --night-ink: #ffffff;
+  --night-muted: #b8b8bd;
+  --night-track: #333336;
+  --night-cyan: #6cc8e9;
+  --night-amber: #eba82f;
+  --night-sun: #fad704;
+  --avatar-coral-top: #fc8c72;
+  --avatar-coral-end: #e76b7a;
+  --avatar-blue-top: #65b1fa;
+  --avatar-blue-end: #4c8efb;
+  --avatar-violet-top: #a387ff;
+  --avatar-violet-end: #7b63e9;
+  --avatar-teal-top: #63d1aa;
+  --avatar-teal-end: #2db690;
+  --avatar-amber-top: #f7bf53;
+  --avatar-amber-end: #f3a13a;
+  --avatar-pink-top: #fa89ce;
+  --avatar-pink-end: #d55ec5;
+  /* Space */
+  --space-4: 4px;
+  --space-7: 7px;
+  --space-10: 10px;
+  --space-14: 14px;
+  --space-20: 20px;
+  --space-28: 28px;
+  --space-60: 60px;
+  /* Corners */
+  --radius-tile: 12px;
+  --radius-cell: 16px;
+  --radius-menu-desktop: 16px;
+  --radius-card-desktop: 20px;
+  --radius-card: 24px;
+  --radius-picture: 28px;
+  --radius-widget: 32px;
+  --radius-hero: 38px;
+  --radius-full: 9999px;
+  /* Shadow */
+  --shadow-control: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px rgba(0, 0, 0, 0.07);
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.07);
+  --shadow-thumb: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 3px 10px rgba(0, 0, 0, 0.1);
+  --shadow-button: inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 1.5px 1px rgba(255, 255, 255, 0.34), 0 7px 20px rgba(0, 120, 255, 0.34);
+  --shadow-glow-blue: 0 5px 14px rgba(0, 136, 255, 0.34);
+  --shadow-glow-green: 0 5px 14px rgba(52, 199, 89, 0.34);
+  --shadow-glow-orange: 0 5px 14px rgba(255, 149, 10, 0.34);
+  --shadow-glass: inset 0 0 0 1px rgba(255, 255, 255, 0.65), inset 0 1.5px 1px #ffffff, 0 6px 18px rgba(0, 0, 0, 0.14);
+  --shadow-clear: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.16);
+  --shadow-night: inset 0 0 0 1px rgba(210, 209, 212, 0.36), inset 0 1.5px 1px rgba(255, 255, 255, 0.42), inset 0 0 16px rgba(255, 255, 255, 0.07);
+  /* Glass */
+  --glass-fill: rgba(255, 255, 255, 0.66);
+  --glass-moving: rgba(255, 255, 255, 0.62);
+  --glass-blur: blur(12px) saturate(1.7);
+  /* Time */
+  --dur-control: 414ms;
+  --dur-island: 492ms;
+  --dur-panel: 498ms;
+  --dur-tint: 180ms;
+  /* Springs */
+  --spring-control: linear(0,0.048,0.158,0.297,0.438,0.57,0.684,0.778,0.853,0.909,0.949,0.977,0.996,1.007,1.013,1.015,1.015,1.014,1.012,1.01,1.007,1.006,1);
+  --spring-island: linear(0,0.047,0.158,0.298,0.444,0.579,0.697,0.795,0.871,0.928,0.969,0.996,1.013,1.022,1.025,1.025,1.023,1.019,1.016,1.012,1.009,1.006,1);
+  --spring-panel: linear(0,0.042,0.139,0.261,0.389,0.51,0.617,0.709,0.784,0.845,0.892,0.927,0.953,0.972,0.985,0.994,0.999,1.003,1.004,1.005,1.005,1.005,1);
+  /* Desktop sizes */
+  --desktop-control: 34px;
+  --desktop-row: 32px;
+  --desktop-nav-row: 34px;
+  --desktop-table-head: 34px;
+  --desktop-table-row: 42px;
+  --desktop-text: 14px;
+  --desktop-support: 13px;
+  --desktop-title: 16px;
+  --desktop-icon: 17px;
+  --desktop-card-padding: 18px;
+  --desktop-gap: 10px;
+  /* Touch sizes */
+  --touch-control: 44px;
+  --touch-row: 44px;
+  --touch-nav-row: 44px;
+  --touch-table-head: 40px;
+  --touch-table-row: 54px;
+  --touch-text: 15px;
+  --touch-support: 14px;
+  --touch-title: 18px;
+  --touch-icon: 19px;
+  --touch-card-padding: 20px;
+  --touch-gap: 14px;
+  /* Windows */
+  --layout-sidebar: 232px;
+  --layout-rail: 64px;
+  --layout-inspector: 300px;
+  --layout-toolbar: 56px;
+  --layout-content: 1200px;
+  --layout-reading: 680px;
+  --layout-dialog: 440px;
+  --layout-command: 560px;
+}
+
+/* Text styles */
+.figure { font-family: var(--font-sans); font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.035em; }
+.reading { font-family: var(--font-sans); font-size: 44px; line-height: 50px; font-weight: 300; letter-spacing: -0.02em; }
+.page-title { font-family: var(--font-sans); font-size: 34px; line-height: 40px; font-weight: 650; letter-spacing: -0.03em; }
+.card-title { font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.value { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: normal; }
+.control { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 550; letter-spacing: normal; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 400; letter-spacing: normal; }
+.support { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: normal; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: normal; }
+.desktop-page-title { font-family: var(--font-sans); font-size: 24px; line-height: 30px; font-weight: 650; letter-spacing: -0.02em; }
+.desktop-card-title { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.desktop-control { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 550; letter-spacing: normal; }
+.desktop-body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: normal; }
+.desktop-support { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: normal; }
