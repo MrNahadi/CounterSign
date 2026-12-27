@@ -30,7 +30,7 @@ Pin exact versions with no `^` or `~`. The build loop can't install packages. Si
 | @electric-sql/pglite | 0.5.8 | packages/db (tests, and the local `.countersign/pglite` store; ADR 0021) |
 | @google/genai | 2.27.0 | resolve-agent; console (mandate compiler and Risk desk server routes) |
 | @paypal/mcp / @paypal/agent-toolkit | 1.8.1 / 1.11.0 | `apps/baseline-paypal-mcp` only |
-| next | 16.4.2 | console, storefront |
+| next | 16.5.3 | console, storefront |
 | react / react-dom | 19.3.1 | console, storefront |
 | @paypal/paypal-js | 11.2.0 | storefront (JS SDK v6 loader and types, from `@paypal/paypal-js/sdk-v6`; ADR 0024) |
 | ag-studio / ag-studio-react | 3.0.0 | console |
