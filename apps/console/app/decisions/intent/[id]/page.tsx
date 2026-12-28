@@ -1,11 +1,12 @@
 import "server-only";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { APPROVAL_ROUTE_MESSAGES, approverKeyFromHeader } from "../../../../src/approval-routes";
 import { AUDIT_ROUTE_MESSAGES, loadIntentDecision } from "../../../../src/audit-routes";
-import { LINK } from "../../../../src/controls";
+import { button, STROKE } from "../../../../src/controls";
 import { intentPageOf } from "../../../../src/decision-view";
 import { DECISIONS_COPY } from "../../../../src/decisions-view";
 import { ConsoleShell } from "../../../console-shell";
@@ -37,11 +38,12 @@ export default async function IntentDecisionPage({ params }: PageProps<"/decisio
   if (outcome.kind === "sign_in") return signIn(APPROVAL_ROUTE_MESSAGES.signInAgain);
   return (
     <ConsoleShell>
-      <Page>
+      <Page title={DECISIONS_COPY.title}>
         {outcome.kind === "not_found" ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-body-sm text-primary-foreground">{outcome.view.message}</p>
-            <Link href={outcome.view.link.href} className={`self-start text-body-sm ${LINK}`}>
+          <div className="flex flex-col items-start gap-3">
+            <Notice>{outcome.view.message}</Notice>
+            <Link href={outcome.view.link.href} className={button("plain")}>
+              <ChevronLeft strokeWidth={STROKE} aria-hidden="true" />
               {outcome.view.link.label}
             </Link>
           </div>

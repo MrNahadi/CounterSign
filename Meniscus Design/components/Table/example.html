@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Table preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{style:{padding:28}},h(M.Table,{sortBy:'ago',selectable:true,defaultSelected:['b'],columns:[{key:'name',label:'Name',sortable:true,render:function(r){return h('span',{style:{display:'flex',alignItems:'center',gap:10}},h('span',{className:'mn-muted'},h(M.Icon,{name:'file',size:17})),r.name)}},{key:'who',label:'Owner',sortable:true,render:function(r){return h('span',{style:{display:'flex',alignItems:'center',gap:9}},h(M.Avatar,{name:r.who,tone:r.tone,size:26}),r.who)}},{key:'state',label:'Status',render:function(r){return h(M.Tag,{tone:r.state==='Final'?'positive':r.state==='In review'?'info':'neutral'},r.state)}},{key:'size',label:'Size',align:'end',sortable:true,sortValue:function(r){return r.b}},{key:'ago',label:'Updated',align:'end',sortable:true,sortValue:function(r){return r.m}}].filter(function(c){return c.key!=='size'}),rows:[{id:'a',name:'Berth 4 soundings',who:'Ada Kimani',tone:'coral',state:'Final',size:'2.4 MB',b:2.4,ago:'4 min ago',m:4},{id:'b',name:'Quay wall photos',who:'Ben Otieno',tone:'blue',state:'Draft',size:'118 MB',b:118,ago:'2 h ago',m:120},{id:'c',name:'Tide table, December',who:'Chloe West',tone:'violet',state:'Final',size:'86 KB',b:0.086,ago:'Yesterday',m:1500},{id:'d',name:'Dredging estimate',who:'Dan Mwangi',tone:'teal',state:'In review',size:'310 KB',b:0.31,ago:'Tuesday',m:7000},{id:'e',name:'Fender inspection',who:'Eve Okoro',tone:'amber',state:'Final',size:'5.1 MB',b:5.1,ago:'Monday',m:8600},{id:'f',name:'Mooring layout',who:'Ada Kimani',tone:'coral',state:'In review',size:'1.9 MB',b:1.9,ago:'12 Dec',m:21000},{id:'g',name:'Site induction notes',who:'Ben Otieno',tone:'blue',state:'Draft',size:'44 KB',b:0.044,ago:'9 Dec',m:26000}].slice(0,4)}))
+  );
+</script>
+</body>
+</html>

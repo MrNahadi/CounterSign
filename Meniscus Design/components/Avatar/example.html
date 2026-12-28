@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Avatar preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo',style:{gap:12}}, h(M.Avatar,{name:'Ada Kimani',tone:'coral',size:44}), h(M.Avatar,{name:'Ben Otieno',tone:'blue',size:44}), h(M.Avatar,{name:'Chloe West',tone:'violet',size:44}), h(M.Avatar,{name:'Dan Mwangi',tone:'teal',size:44}), h(M.Avatar,{name:'Eve Okoro',tone:'amber',size:44}), h(M.Avatar,{name:'Finn Hale',tone:'pink',size:44}))
+  );
+</script>
+</body>
+</html>

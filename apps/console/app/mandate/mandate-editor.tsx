@@ -1,10 +1,10 @@
 "use client";
 
-import { CircleAlert, FileSignature, LoaderCircle, Sparkles } from "lucide-react";
+import { FileSignature, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useId, useState } from "react";
-import { ALERT, button, ICON, LINK, STROKE, SUB_LINE, TEXTAREA } from "../../src/controls";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { HALVES, LINK, SUPPORT } from "../../src/controls";
 import {
   type Call,
   type CompileAnswerView,
@@ -18,87 +18,72 @@ import {
   type Signed,
   signDraft,
 } from "../../src/mandate-editor";
-import { Field } from "../inbox/inbox-header";
-import { Badge, Card, Code, Notice, Section, Sections, Working } from "../ui";
-import { DiffCard, ReadBackCard } from "./read-back";
+import {
+  Button,
+  Card,
+  CardHeading,
+  Code,
+  Notice,
+  Problem,
+  Section,
+  Sections,
+  Tag,
+  TextArea,
+  Working,
+} from "../ui";
+import { DiffRow, ReadBackCard } from "./read-back";
 
 // The merchant's rules in plain English, compiled (PLAN E1), then read back, diffed against the
 // mandate in force, replayed against the audit log's decisions and signed as the next version
-// (PLAN E2). Built from Graphite's Textarea, Button, Badge and Card specs, as the attack form.
-
-function Alert({ message }: { message: string }) {
-  return (
-    <p role="alert" className={ALERT.danger}>
-      <CircleAlert
-        size={ICON.md}
-        strokeWidth={STROKE(ICON.md)}
-        aria-hidden="true"
-        className="mt-0.5 shrink-0"
-      />
-      <span>{message}</span>
-    </p>
-  );
-}
-
-function Spin() {
-  return (
-    <LoaderCircle
-      size={ICON.lg}
-      strokeWidth={STROKE(ICON.lg)}
-      aria-hidden="true"
-      className="motion-safe:animate-[spin_800ms_linear_infinite]"
-    />
-  );
-}
+// (PLAN E2). The rules sit beside the mandate in force from
+// 1100px, and a draft opens under both. Built from Meniscus's Field, Button, Tag and Card.
 
 function Flips({ replay }: { replay: Call<Replay> | null }) {
   if (replay === null) return <Working label={MANDATE_COPY.replaying} />;
   if (!replay.ok) return <Notice>{replay.message}</Notice>;
   const flips = replay.value.flips.map(flipView);
   return (
-    <div className="flex flex-col gap-5">
-      <div
-        className="flex flex-col gap-1.5 text-body-sm text-primary-foreground"
-        aria-live="polite"
-      >
+    <Card>
+      <div className="flex flex-col gap-1.5" aria-live="polite">
         {replaySummary(replay.value).map((line) => (
           <p key={line}>{line}</p>
         ))}
       </div>
       {flips.length > 0 ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col">
           {flips.map((flip) => (
-            <li key={flip.key}>
-              <Card as="article" variant="nested" aria-label={`${flip.title} ${flip.amount}`}>
-                <span className="flex flex-wrap items-center gap-2 text-body-sm">
-                  <Code>{flip.title}</Code>
-                  <span className="tabular-nums text-primary-foreground">{flip.amount}</span>
-                  <Badge tone={flip.before.tone}>{flip.before.label}</Badge>
-                  <span className="text-secondary-foreground">to</span>
-                  <Badge tone={flip.after.tone}>{flip.after.label}</Badge>
-                </span>
-                {flip.reasons.length > 0 ? (
-                  <ul className="flex flex-col gap-1 text-body-sm">
-                    {flip.reasons.map((reason) => (
-                      <li key={reason.code}>
-                        <span className="text-primary-foreground">{reason.detail}</span>{" "}
-                        <Code>{reason.code}</Code>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <span className={SUB_LINE}>
-                  {flip.ticket !== null ? `Ticket ${flip.ticket}. ` : ""}
-                  <Link href={flip.href} className={LINK}>
-                    Decision #{flip.key}
-                  </Link>
-                </span>
-              </Card>
+            <li
+              key={flip.key}
+              aria-label={`${flip.title} ${flip.amount}`}
+              className="cs-rule flex flex-col gap-2 py-3.5 last:pb-0"
+            >
+              <span className="flex flex-wrap items-center gap-2">
+                <Code>{flip.title}</Code>
+                <span className="font-control tabular-nums">{flip.amount}</span>
+                <Tag tone={flip.before.tone}>{flip.before.label}</Tag>
+                <span className="text-ink-muted">to</span>
+                <Tag tone={flip.after.tone}>{flip.after.label}</Tag>
+              </span>
+              {flip.reasons.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {flip.reasons.map((reason) => (
+                    <li key={reason.code}>
+                      {reason.detail} <Code>{reason.code}</Code>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <span className={SUPPORT}>
+                {flip.ticket !== null ? `Ticket ${flip.ticket}. ` : ""}
+                <Link href={flip.href} className={LINK}>
+                  Decision #{flip.key}
+                </Link>
+              </span>
             </li>
           ))}
         </ul>
       ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -119,8 +104,8 @@ function SignPanel({ draft }: { draft: CompileAnswerView }) {
 
   return (
     <Card>
-      <p className="text-body-sm text-secondary-foreground">{MANDATE_COPY.signLine(version)}</p>
-      {result !== null && !result.ok ? <Alert message={result.message} /> : null}
+      <p>{MANDATE_COPY.signLine(version)}</p>
+      {result !== null && !result.ok ? <Problem>{result.message}</Problem> : null}
       {result?.ok === true ? (
         <Notice tone="positive">
           {result.value.already_signed
@@ -131,22 +116,17 @@ function SignPanel({ draft }: { draft: CompileAnswerView }) {
           </Link>
         </Notice>
       ) : (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={sign}
-            aria-busy={pending ? true : undefined}
-            disabled={pending}
-            className={button("primary", "lg", { icon: "leading" })}
-          >
-            {pending ? (
-              <Spin />
-            ) : (
-              <FileSignature size={ICON.lg} strokeWidth={STROKE(ICON.lg)} aria-hidden="true" />
-            )}
-            {pending ? MANDATE_COPY.signing : MANDATE_COPY.sign(version)}
-          </button>
-        </div>
+        <Button
+          variant="primary"
+          icon={FileSignature}
+          onClick={sign}
+          disabled={pending}
+          state={pending ? "busy" : "idle"}
+          busyLabel={MANDATE_COPY.signing}
+          className="self-end max-rail:w-full"
+        >
+          {MANDATE_COPY.sign(version)}
+        </Button>
       )}
     </Card>
   );
@@ -157,7 +137,7 @@ function Draft({ draft, replay }: { draft: CompileAnswerView; replay: Call<Repla
   return (
     <Sections>
       <Section id="read-back" title={MANDATE_COPY.readBack} description={MANDATE_COPY.modelLine}>
-        <div className="flex flex-col gap-5">
+        <div className="cs-stack">
           <ReadBackCard
             readBack={draft.readBack}
             title={`Version ${draft.mandate.version} (draft)`}
@@ -165,12 +145,13 @@ function Draft({ draft, replay }: { draft: CompileAnswerView; replay: Call<Repla
             hash={draft.hash}
           />
           {draft.leftOut.length > 0 ? (
-            <Card aria-label={MANDATE_COPY.leftOut} gap="tight">
-              <p className="text-body-sm font-medium text-primary-foreground">
-                {MANDATE_COPY.leftOut}
-              </p>
-              <p className={SUB_LINE}>{MANDATE_COPY.leftOutLine}</p>
-              <ul className="flex list-disc flex-col gap-1 pl-5 text-body-sm text-primary-foreground">
+            <Card aria-label={MANDATE_COPY.leftOut}>
+              <CardHeading
+                as="h3"
+                title={MANDATE_COPY.leftOut}
+                description={MANDATE_COPY.leftOutLine}
+              />
+              <ul className="flex list-disc flex-col gap-1 pl-5">
                 {draft.leftOut.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -187,11 +168,13 @@ function Draft({ draft, replay }: { draft: CompileAnswerView; replay: Call<Repla
         {items.length === 0 ? (
           <Notice>{MANDATE_COPY.noChanges}</Notice>
         ) : (
-          <div className="flex flex-col gap-3">
-            {items.map((item) => (
-              <DiffCard key={`${item.area}-${item.id}`} item={item} />
-            ))}
-          </div>
+          <Card>
+            <ul className="flex flex-col divide-y divide-well">
+              {items.map((item) => (
+                <DiffRow key={`${item.area}-${item.id}`} item={item} />
+              ))}
+            </ul>
+          </Card>
         )}
       </Section>
       <Section id="flips" title={MANDATE_COPY.flips} description={MANDATE_COPY.flipsLine}>
@@ -204,9 +187,8 @@ function Draft({ draft, replay }: { draft: CompileAnswerView; replay: Call<Repla
   );
 }
 
-export function MandateEditor() {
+export function MandateEditor({ inForce }: { inForce: ReactNode }) {
   const router = useRouter();
-  const ids = useId();
   const [rules, setRules] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -231,39 +213,39 @@ export function MandateEditor() {
   }
 
   return (
-    <div className="flex flex-col gap-14">
-      <Card as="section" aria-label={MANDATE_COPY.rulesLabel}>
-        <form noValidate onSubmit={submit} className="flex flex-col gap-6">
-          <Field id={`${ids}-rules`} label={MANDATE_COPY.rulesLabel} help={MANDATE_COPY.rulesHelp}>
-            <textarea
-              id={`${ids}-rules`}
-              rows={6}
-              maxLength={MAX_RULES_CHARS}
-              value={rules}
-              onChange={(event) => setRules(event.target.value)}
-              className={TEXTAREA}
-              aria-describedby={`${ids}-rules-help`}
-            />
-          </Field>
-          {error !== null ? <Alert message={error} /> : null}
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              aria-busy={pending ? true : undefined}
-              disabled={pending}
-              className={button("primary", "lg", { icon: "leading" })}
-            >
-              {pending ? (
-                <Spin />
-              ) : (
-                <Sparkles size={ICON.lg} strokeWidth={STROKE(ICON.lg)} aria-hidden="true" />
-              )}
-              {pending ? MANDATE_COPY.compiling : MANDATE_COPY.compile}
-            </button>
-          </div>
-        </form>
-      </Card>
+    <Sections>
+      <div className={HALVES}>
+        <div className="flex min-w-0 flex-col gap-7 panel:order-2">
+          <Section id="change" title={MANDATE_COPY.changeTitle}>
+            <Card as="section" aria-label={MANDATE_COPY.rulesLabel}>
+              <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+                <TextArea
+                  label={MANDATE_COPY.rulesLabel}
+                  hint={MANDATE_COPY.rulesHelp}
+                  rows={9}
+                  maxLength={MAX_RULES_CHARS}
+                  value={rules}
+                  onChange={(event) => setRules(event.target.value)}
+                />
+                {error !== null ? <Problem>{error}</Problem> : null}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  icon={Sparkles}
+                  disabled={pending}
+                  state={pending ? "busy" : "idle"}
+                  busyLabel={MANDATE_COPY.compiling}
+                  className="self-end max-rail:w-full"
+                >
+                  {MANDATE_COPY.compile}
+                </Button>
+              </form>
+            </Card>
+          </Section>
+        </div>
+        {inForce}
+      </div>
       {draft !== null ? <Draft key={draft.hash} draft={draft} replay={replay} /> : null}
-    </div>
+    </Sections>
   );
 }

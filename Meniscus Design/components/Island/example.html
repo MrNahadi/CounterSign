@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Island preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo'}, h(M.NightPanel,{style:{width:'100%',display:'flex',flexDirection:'column',alignItems:'center',minHeight:270}}, h(M.Island,{defaultOpen:true,height:172,label:'Now playing, Harbour at Six',compact:[h(M.Icon,{key:'a',name:'music',size:20}),h('span',{key:'b',style:{color:'var(--night-cyan)',fontWeight:600,fontSize:14}},'0:48')]}, h('div',{style:{display:'flex',alignItems:'center',gap:15}}, h('span',{style:{width:56,height:56,borderRadius:15,background:'var(--night-panel)',display:'grid',placeItems:'center'}},h(M.Icon,{name:'music',size:26})), h('span',null,h('strong',{style:{display:'block',fontSize:17,fontWeight:600}},'Harbour at Six'),h('span',{className:'mn-muted'},'Field recording'))), h('div',{className:'mn-muted mn-num',style:{display:'flex',alignItems:'center',gap:12,fontSize:13,marginTop:24}},'0:48',h('span',{style:{flex:1,height:6,borderRadius:3,background:'var(--night-track)'}},h('span',{style:{display:'block',width:'34%',height:6,borderRadius:3,background:'var(--night-ink)'}})),'2:20')), h('p',{className:'mn-muted',style:{margin:'20px 0 0'}},'Press the pill to close it')))
+  );
+</script>
+</body>
+</html>

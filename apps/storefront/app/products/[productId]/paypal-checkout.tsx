@@ -10,7 +10,7 @@ import {
 } from "../../../src/checkout-client";
 
 // The PayPal button, from JS SDK v6 in the sandbox. It gets the public client ID and nothing else
-// from the server. The button is PayPal's own component, the one exception to Graphite styling.
+// from the server. The button is PayPal's own component, the one exception to Meniscus styling.
 
 type Phase =
   | { kind: "loading" }
@@ -145,10 +145,8 @@ export function PayPalCheckout({ productId, clientId }: { productId: string; cli
     <div>
       {phase.kind === "loading" && <Pending label="Loading PayPal" />}
       {phase.kind === "confirming" && <Pending label="Confirming payment" />}
-      {phase.kind === "unavailable" && (
-        <p className="text-body-sm text-secondary-foreground">{phase.message}</p>
-      )}
-      <div ref={slot} hidden={phase.kind !== "ready"} className="max-w-xs" />
+      {phase.kind === "unavailable" && <p className="text-ink-muted">{phase.message}</p>}
+      <div ref={slot} hidden={phase.kind !== "ready"} className="max-w-sm" />
       {phase.kind === "ready" && notice && <NoticeLine notice={notice} />}
       {phase.kind === "done" && <Outcome result={phase.result} />}
     </div>
@@ -157,13 +155,13 @@ export function PayPalCheckout({ productId, clientId }: { productId: string; cli
 
 function Pending({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-2 text-body-sm text-secondary-foreground">
+    <p className="flex items-center gap-2 text-ink-muted">
       <LoaderCircle
-        size={16}
-        strokeWidth={1.5}
+        size={17}
+        strokeWidth={2.4}
         role="status"
         aria-label={label}
-        className="animate-spin [animation-duration:800ms] motion-reduce:animate-none"
+        className="mn-spin flex-none"
       />
       <span>{label}</span>
     </p>
@@ -172,7 +170,7 @@ function Pending({ label }: { label: string }) {
 
 function NoticeLine({ notice }: { notice: Notice }) {
   return (
-    <p className="mt-3 text-body-sm text-secondary-foreground">
+    <p className="mt-3 text-ink-muted">
       {notice.message}
       {notice.debugId && <DebugId id={notice.debugId} />}
     </p>
@@ -183,46 +181,36 @@ function DebugId({ id }: { id: string }) {
   return (
     <>
       {" "}
-      PayPal debug ID <span className="font-mono text-code-sm">{id}</span>.
+      PayPal debug ID <span className="cs-id">{id}</span>.
     </>
   );
 }
 
-function Badge({ tone, label }: { tone: "positive" | "warning" | "danger"; label: string }) {
+function Tag({ tone, label }: { tone: "positive" | "warning" | "danger"; label: string }) {
   const tones = {
-    positive: "bg-positive-subtle text-on-positive-subtle-foreground",
-    warning: "bg-warning-subtle text-on-warning-subtle-foreground",
-    danger: "bg-danger-subtle text-on-danger-subtle-foreground",
+    positive: "mn-tag mn-tag--positive",
+    warning: "mn-tag mn-tag--warning",
+    danger: "mn-tag mn-tag--danger",
   } as const;
-  return (
-    <span
-      className={`inline-flex h-6 items-center rounded-md px-2 text-caption-base font-medium ${tones[tone]}`}
-    >
-      {label}
-    </span>
-  );
+  return <span className={`self-start ${tones[tone]}`}>{label}</span>;
 }
 
 function Detail({ term, value }: { term: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-3">
-      <dt className="text-body-sm text-secondary-foreground">{term}</dt>
-      <dd className="font-mono text-code-sm tabular-nums text-primary-foreground">{value}</dd>
+    <div>
+      <dt>{term}</dt>
+      <dd className="cs-id">{value}</dd>
     </div>
   );
 }
 
 function Outcome({ result }: { result: PaymentResult }) {
   return (
-    <div
-      role="status"
-      data-graphite="card"
-      className="rounded-3xl bg-container p-(--card-padding) shadow-border"
-    >
+    <div role="status" className="flex flex-col gap-3">
       {result.kind === "paid" && (
         <>
-          <Badge tone="positive" label="Paid" />
-          <dl className="mt-2 divide-y divide-border-subtle">
+          <Tag tone="positive" label="Paid" />
+          <dl className="cs-facts">
             <Detail term="Order ID" value={result.orderId} />
             <Detail term="Capture ID" value={result.captureId} />
             <Detail term="Amount" value={result.amount} />
@@ -231,16 +219,16 @@ function Outcome({ result }: { result: PaymentResult }) {
       )}
       {result.kind === "not_paid" && (
         <>
-          <Badge tone="warning" label="Payment not completed" />
-          <p className="mt-2 text-body-sm text-secondary-foreground">
-            PayPal status <span className="font-mono text-code-sm">{result.status}</span>.
+          <Tag tone="warning" label="Payment not completed" />
+          <p className="text-ink-muted">
+            PayPal status <span className="cs-id">{result.status}</span>.
           </p>
         </>
       )}
       {result.kind === "failed" && (
         <>
-          <Badge tone="danger" label="Payment not completed" />
-          <p className="mt-2 text-body-sm text-secondary-foreground">
+          <Tag tone="danger" label="Payment not completed" />
+          <p className="text-ink-muted">
             {result.message}
             {result.debugId && <DebugId id={result.debugId} />}
           </p>

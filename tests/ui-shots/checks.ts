@@ -32,14 +32,19 @@ export const CHECK_NAMES = [
 ] as const;
 
 /**
- * The density findings for the page it runs in, measured against DESIGN.md's rules (design.md
- * step 2b). Element-level checks look only inside `scope` when it's set; `overflow` and `shell`
+ * The density findings for the page it runs in, measured against DESIGN.md's rules (ADR
+ * 0048). Element-level checks look only inside `scope` when it's set; `overflow` and `shell`
  * always look at the whole page.
  */
 export function densityChecks(input: DensityInput): Finding[] {
   const findings: Finding[] = [];
-  // Sub-pixel layout: a measured 55.99px row is a 56px row.
+  // Sub-pixel layout: a measured 41.99px row is a 42px row.
   const EPSILON = 0.5;
+  // Meniscus sizes go by the pointer, not the width (DESIGN.md, Tokens): a phone is a finger.
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const SIZE = mouse
+    ? { control: 28, nav: 34, head: 34, headText: 13, row: 42, cellText: 14, card: 18, gap: 10 }
+    : { control: 44, nav: 44, head: 40, headText: 14, row: 54, cellText: 14, card: 20, gap: 14 };
 
   function runs(check: string): boolean {
     return input.checks === null || input.checks.includes(check);
@@ -98,9 +103,13 @@ export function densityChecks(input: DensityInput): Finding[] {
       if (style.display !== "table-cell") continue;
       const height = th.getBoundingClientRect().height;
       const problems: string[] = [];
-      if (Math.abs(height - 44) > 1) problems.push(`${px(height)} tall, not 44px`);
-      if (Math.abs(fontSize(th) - 13) > 0.1) problems.push(`${px(fontSize(th))} text, not 13px`);
-      if (Number(style.fontWeight) !== 500) problems.push(`weight ${style.fontWeight}, not 500`);
+      if (Math.abs(height - SIZE.head) > 1) {
+        problems.push(`${px(height)} tall, not ${SIZE.head}px`);
+      }
+      if (Math.abs(fontSize(th) - SIZE.headText) > 0.1) {
+        problems.push(`${px(fontSize(th))} text, not ${SIZE.headText}px`);
+      }
+      if (Number(style.fontWeight) !== 450) problems.push(`weight ${style.fontWeight}, not 450`);
       if (style.textTransform !== "none") problems.push(`text-transform ${style.textTransform}`);
       if (problems.length > 0) fail("table-header", `${label(th)}: ${problems.join(", ")}`);
     }
@@ -110,10 +119,14 @@ export function densityChecks(input: DensityInput): Finding[] {
     for (const tr of find("tbody tr")) {
       if (getComputedStyle(tr).display !== "table-row") continue;
       const height = tr.getBoundingClientRect().height;
-      if (height < 56 - EPSILON) fail("table-rows", `${label(tr)}: ${px(height)} tall, under 56px`);
+      if (height < SIZE.row - EPSILON) {
+        fail("table-rows", `${label(tr)}: ${px(height)} tall, under ${SIZE.row}px`);
+      }
       for (const td of Array.from(tr.querySelectorAll(":scope > td")).filter(visible)) {
         const size = fontSize(td);
-        if (size < 14 - 0.1) fail("table-rows", `${label(td)}: ${px(size)} text, under 14px`);
+        if (size < SIZE.cellText - 0.1) {
+          fail("table-rows", `${label(td)}: ${px(size)} text, under ${SIZE.cellText}px`);
+        }
       }
     }
   }
@@ -123,12 +136,15 @@ export function densityChecks(input: DensityInput): Finding[] {
     const targets = find('button, input:not([type="hidden"]), select, textarea, a').filter((el) => {
       if (el.tagName !== "A") return true;
       const display = getComputedStyle(el).display;
-      return display === "flex" || display === "inline-flex";
+      return /^(?:inline-)?(?:flex|grid)$/.test(display);
     });
+    // Meniscus draws some controls inside the thing you press: a field's input sits in its white
+    // pill with its label, and a segment in its track.
+    const pressed = (el: Element) => el.closest(".mn-field__box, .mn-seg, .mn-search") ?? el;
     for (const el of targets) {
-      const height = el.getBoundingClientRect().height;
+      const height = pressed(el).getBoundingClientRect().height;
       const text = (el.textContent ?? "").replace(/\s+/g, " ").trim();
-      const floor = el.tagName === "BUTTON" && primary.has(text) ? 44 : 28;
+      const floor = el.tagName === "BUTTON" && primary.has(text) ? 44 : SIZE.control;
       if (height < floor - EPSILON) {
         fail("hit-target", `${label(el)}: ${px(height)} tall, under ${floor}px`);
       }
@@ -144,9 +160,12 @@ export function densityChecks(input: DensityInput): Finding[] {
   }
 
   if (runs("cards")) {
+    // A list of rows and a product tile hold things you press, so they're inset by the menu's
+    // padding and the picture's, not by a card's (DESIGN.md, Component specs).
     const minimums: [string, number][] = [
-      ['[data-graphite="card"]', 24],
-      ['[data-graphite="card-nested"]', 16],
+      ['[data-meniscus="card"]', SIZE.card],
+      ['[data-meniscus="rows"]', 6],
+      ['[data-meniscus="product"]', 8],
     ];
     for (const [selector, minimum] of minimums) {
       for (const card of find(selector)) {
@@ -164,9 +183,15 @@ export function densityChecks(input: DensityInput): Finding[] {
         }
       }
     }
-    // Cards in a stack or grid sit 24px apart (--grid-gap). Nested cards sit inside a card's
-    // 20px block gap, so only top-level cards are paired here.
-    const cards = find('[data-graphite="card"]');
+    const raised = '[data-meniscus="card"], [data-meniscus="rows"], [data-meniscus="product"]';
+    const cards = find(`${raised}, [data-meniscus="table"]`);
+    // DESIGN.md, Don't: a card inside a card.
+    for (const card of cards) {
+      if (card.parentElement?.closest(`${raised}, [data-meniscus="table"]`)) {
+        fail("cards", `${label(card)}: a card inside a card`);
+      }
+    }
+    // Cards in a stack or grid sit a --ui-gap apart, at least.
     const groups = new Map<Element, Element[]>();
     for (const card of cards) {
       const parent = card.parentElement;
@@ -189,10 +214,10 @@ export function densityChecks(input: DensityInput): Finding[] {
             b.top - a.bottom,
             a.top - b.bottom,
           );
-          if (gap < 24 - EPSILON) {
+          if (gap < SIZE.gap - EPSILON) {
             fail(
               "cards",
-              `${label(group[i])} and ${label(group[j])}: ${px(gap)} apart, under 24px`,
+              `${label(group[i])} and ${label(group[j])}: ${px(gap)} apart, under ${SIZE.gap}px`,
             );
           }
         }
@@ -201,7 +226,7 @@ export function densityChecks(input: DensityInput): Finding[] {
   }
 
   if (runs("toolbar") && input.width >= 768) {
-    for (const bar of find('[data-graphite="toolbar"]')) {
+    for (const bar of find('[data-meniscus="toolbar"]')) {
       const tops = Array.from(bar.children)
         .filter(visible)
         .map((child) => child.getBoundingClientRect().top);
@@ -212,66 +237,70 @@ export function densityChecks(input: DensityInput): Finding[] {
     }
   }
 
+  // DESIGN.md, Desktop layout: a 232px sidebar card, or a 64px strip of icons under 900px, with a
+  // 10px gap around it; the page beside it; and under 640px a tab bar 14px from the bottom and sides.
   if (runs("shell") && input.shell) {
     const view = document.documentElement.clientWidth;
     const main = document.querySelector("main");
-    if (main === null) {
-      fail("shell", "no main element");
+    const aside = Array.from(document.querySelectorAll("aside")).find((el) =>
+      el.querySelector('nav[aria-label="Console"]'),
+    );
+    const tabs = document.querySelector('nav[aria-label="Console tabs"]');
+    const near = (what: string, value: number, want: number) => {
+      if (Math.abs(value - want) > EPSILON) {
+        fail("shell", `${what} is ${px(value)}, not ${px(want)}`);
+      }
+    };
+    if (main === null || aside === undefined || tabs === null) {
+      fail("shell", "no main, sidebar or tab bar element");
     } else {
-      const box = main.getBoundingClientRect();
-      const top = box.top + window.scrollY;
-      const right = view - box.right;
-      const left = box.left;
-      if (input.width >= 768) {
-        const aside = document.querySelector("aside");
-        const asideWidth = aside === null ? 0 : aside.getBoundingClientRect().width;
-        if (aside === null) fail("shell", "no aside element");
-        else if (Math.abs(asideWidth - 260) > EPSILON) {
-          fail("shell", `aside is ${px(asideWidth)} wide, not 260px`);
+      const page = main.getBoundingClientRect();
+      near("main's gap on the right", view - page.right, 0);
+      if (input.width >= 640) {
+        const side = aside.getBoundingClientRect();
+        near("the sidebar's width", side.width, input.width >= 900 ? 232 : 64);
+        near("the sidebar's gap on the left", side.left, 10);
+        near("the sidebar's gap at the top", side.top, 10);
+        near("the sidebar's gap at the bottom", window.innerHeight - side.bottom, 10);
+        near("main's left edge", page.left, side.right);
+        for (const link of Array.from(aside.querySelectorAll("nav a"))) {
+          near(`nav ${label(link)}'s height`, link.getBoundingClientRect().height, SIZE.nav);
         }
-        for (const link of Array.from(document.querySelectorAll('nav[aria-label="Console"] a'))) {
-          const height = link.getBoundingClientRect().height;
-          if (Math.abs(height - 36) > EPSILON) {
-            fail("shell", `nav ${label(link)}: ${px(height)} tall, not 36px`);
-          }
-        }
-        if (Math.abs(top - 8) > EPSILON) fail("shell", `main is ${px(top)} from the top, not 8px`);
-        if (Math.abs(right - 8) > EPSILON) {
-          fail("shell", `main is ${px(right)} from the right, not 8px`);
-        }
-        const radius = Number.parseFloat(getComputedStyle(main).borderTopLeftRadius);
-        if (Math.abs(radius - 12) > EPSILON)
-          fail("shell", `main's radius is ${px(radius)}, not 12px`);
+        if (visible(tabs)) fail("shell", "the tab bar shows beside the sidebar");
       } else {
-        if (Math.abs(left - 8) > EPSILON)
-          fail("shell", `main is ${px(left)} from the left, not 8px`);
-        if (Math.abs(right - 8) > EPSILON) {
-          fail("shell", `main is ${px(right)} from the right, not 8px`);
-        }
+        if (visible(aside)) fail("shell", "the sidebar shows on a phone");
+        const bar = tabs.getBoundingClientRect();
+        near("main's left edge", page.left, 0);
+        near("the tab bar's gap on the left", bar.left, 14);
+        near("the tab bar's gap on the right", view - bar.right, 14);
+        near("the tab bar's gap at the bottom", window.innerHeight - bar.bottom, 14);
+        // The kit draws it 60px tall when it's 430px wide or less, and 64px above that.
+        near("the tab bar's height", bar.height, bar.width <= 430 ? 60 : 64);
       }
     }
   }
 
+  // DESIGN.md, Desktop layout: a 56px glass toolbar over a page with 20px sides, 16px on a phone,
+  // and content that stops at 1200px.
   if (runs("page")) {
-    const wide = input.width >= 900;
-    const wantTop = wide ? 48 : 32;
-    const wantSide = wide ? 56 : 16;
-    for (const el of find('[data-graphite="page"]')) {
+    const side = input.width >= 640 ? 20 : 16;
+    for (const el of find('[data-meniscus="page"]')) {
       const style = getComputedStyle(el);
-      const top = Number.parseFloat(style.paddingTop);
       const left = Number.parseFloat(style.paddingLeft);
       const right = Number.parseFloat(style.paddingRight);
-      if (
-        Math.abs(top - wantTop) > EPSILON ||
-        Math.abs(left - wantSide) > EPSILON ||
-        Math.abs(right - wantSide) > EPSILON
-      ) {
-        fail(
-          "page",
-          `padding ${px(top)} top, ${px(left)} left, ${px(right)} right; not ${wantTop}px top and ${wantSide}px sides`,
-        );
+      const content = el.clientWidth - left - right;
+      if (left < side - EPSILON || Math.abs(left - right) > EPSILON) {
+        fail("page", `sides ${px(left)} and ${px(right)}, not an even ${side}px or more`);
       }
+      if (content > 1200 + EPSILON) fail("page", `content is ${px(content)} wide, over 1200px`);
     }
+    for (const bar of find('[data-meniscus="bar"]')) {
+      const height = bar.getBoundingClientRect().height;
+      if (height < 56 - EPSILON) fail("page", `the toolbar is ${px(height)} tall, under 56px`);
+      if (getComputedStyle(bar).position !== "sticky") fail("page", "the toolbar isn't sticky");
+    }
+    const solid = getComputedStyle(document.body).backgroundColor;
+    if (/^rgb\(255, 255, 255\)$/.test(solid)) fail("page", "the page is white, not --page");
   }
 
   if (runs("overflow")) {

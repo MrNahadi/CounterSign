@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>TabBar preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  var SCENE = "<svg aria-hidden=\"true\" viewBox=\"0 0 440 240\" preserveAspectRatio=\"xMidYMid slice\" style=\"position:absolute;inset:0;width:100%;height:100%\"><rect width=\"440\" height=\"240\" fill=\"#2a86c4\"/><path d=\"M0 0H440V22C370 30 320 16 260 24S120 32 0 20Z\" fill=\"#58b3e4\"/><path d=\"M0 46C80 38 130 56 220 48S360 40 440 52V84C350 90 290 74 210 82S70 90 0 80Z\" fill=\"#1f6fae\"/><path d=\"M0 94C90 84 160 104 250 94S380 88 440 98V146H0Z\" fill=\"#3f9fcf\"/><path d=\"M0 128C60 118 100 140 170 130S290 116 345 128 410 136 440 126V184H0Z\" fill=\"#8fd0e2\"/><path d=\"M0 144C46 134 90 156 146 144S246 134 300 148 390 152 440 140V192H0Z\" fill=\"#fbfdfd\"/><path d=\"M0 162C70 150 120 174 200 162S345 154 440 166V240H0Z\" fill=\"#e6dccb\"/></svg>";
+  function both(make, extra) {
+    return h('div', { className: 'mn-pair ' + (extra || '') }, ['desktop', 'touch'].map(function (s) {
+      return h('div', { key: s, 'data-size': s }, h('span', { className: 'mn-pair__t' }, s === 'desktop' ? 'Desktop' : 'Touch'), h('div', { className: 'mn-pair__b' }, make()));
+    }));
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    both(function(){return h('div',{style:{position:'relative',width:'100%',maxWidth:460,height:170,borderRadius:32,overflow:'hidden',display:'flex',alignItems:'flex-end',padding:14,boxShadow:'var(--shadow-card)'}},h('div',{dangerouslySetInnerHTML:{__html:SCENE}}),h('div',{style:{position:'relative',width:'100%'}},h(M.TabBar,{items:[{value:'home',label:'Home',icon:'home'},{value:'saved',label:'Saved',icon:'bookmark'},{value:'files',label:'Files',icon:'folder'},{value:'alerts',label:'Alerts',icon:'bell'}],action:{icon:'search',label:'Search'}})))})
+  );
+</script>
+</body>
+</html>

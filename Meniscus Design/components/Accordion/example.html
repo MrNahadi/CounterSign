@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Accordion preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo',style:{maxWidth:500}}, h(M.Accordion,{items:[{title:'When does the glass go clear?',body:'Only while something is moving. A thumb or tab turns to clear glass, swells past its track, then settles back to solid white.'},{title:'How much blue is allowed?',body:'One filled blue action per group. Other controls stay white or grey until they are switched on.'},{title:'What does Reduce Motion do?',body:'Controls jump straight to their end state, with no swell and no travel.'}]}))
+  );
+</script>
+</body>
+</html>

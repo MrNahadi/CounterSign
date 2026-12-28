@@ -339,7 +339,7 @@ async function shoot(
     }
     // The approvals board polls every 3 seconds, so the page may never go idle.
     await page.waitForLoadState("networkidle", { timeout: IDLE_TIMEOUT_MS }).catch(() => {});
-    // With no network to Google Fonts the stylesheet never arrives, so no face loads at all.
+    // The fonts are ours (packages/meniscus/fonts), so a missing face means a broken build.
     const fontsLoaded = await page.evaluate(
       (timeoutMs) =>
         Promise.race([

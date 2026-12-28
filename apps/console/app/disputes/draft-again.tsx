@@ -3,11 +3,11 @@
 import { RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { button, FIELD_ERROR, ICON, STROKE } from "../../src/controls";
+import { FIELD_ERROR } from "../../src/controls";
 import { DISPUTES_COPY, draftAgain } from "../../src/disputes-view";
-import { Spinner } from "../ui";
+import { Button } from "../ui";
 
-// "Draft again" on a failed draft (Graphite Button, secondary, small): posts to the console's
+// "Draft again" on a failed draft (Meniscus Button, plain): posts to the console's
 // route, then reloads the page's rows. A refusal shows its one sentence under the button.
 
 export function DraftAgain({ disputeId }: { disputeId: string }) {
@@ -31,22 +31,16 @@ export function DraftAgain({ disputeId }: { disputeId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
+      <Button
+        icon={RotateCw}
         onClick={click}
         disabled={pending}
-        aria-busy={pending ? true : undefined}
+        state={pending ? "busy" : "idle"}
         aria-describedby={error !== null ? `${id}-error` : undefined}
-        className={button("secondary", "sm", { icon: "leading" })}
       >
-        {pending ? (
-          <Spinner size={ICON.sm} />
-        ) : (
-          <RotateCw size={ICON.sm} strokeWidth={STROKE(ICON.sm)} aria-hidden="true" />
-        )}
-        <span>{DISPUTES_COPY.draftAgain}</span>
+        {DISPUTES_COPY.draftAgain}
         <span className="sr-only">{` for ${disputeId}`}</span>
-      </button>
+      </Button>
       {error !== null ? (
         <p id={`${id}-error`} role="alert" className={FIELD_ERROR}>
           {error}

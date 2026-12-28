@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { declared, heightOf } from "../../../packages/meniscus/test/css";
 import {
   type AnswerResult,
   AnswerResultSchema,
@@ -700,19 +701,19 @@ describe("answering", () => {
 });
 
 describe("controls", () => {
-  const height = (classes: string) => {
-    const match = /(?:^| )h-(\d+)(?: |$)/.exec(classes);
-    return match === null ? 0 : Number(match[1]) * 4;
-  };
-
-  it("makes Approve and Deny 44px and every other control at least 28px", () => {
-    expect(height(CONTROL_CLASSES.approve)).toBe(44);
-    expect(height(CONTROL_CLASSES.deny)).toBe(44);
-    expect(CONTROL_CLASSES.approve).toContain("bg-inverted-solid");
-    expect(CONTROL_CLASSES.deny).toContain("bg-component-on-container-strong");
-    for (const classes of Object.values(CONTROL_CLASSES)) {
-      expect(height(classes)).toBeGreaterThanOrEqual(28);
+  it("makes Approve, Deny and Sign in 44px and every other control at least 28px", () => {
+    for (const pointer of ["mouse", "touch"] as const) {
+      expect(heightOf(CONTROL_CLASSES.approve, pointer)).toBe(44);
+      expect(heightOf(CONTROL_CLASSES.deny, pointer)).toBe(44);
+      expect(heightOf(CONTROL_CLASSES.signIn, pointer)).toBe(44);
+      const floor = pointer === "touch" ? 44 : 28;
+      for (const classes of Object.values(CONTROL_CLASSES)) {
+        expect(heightOf(classes, pointer), classes).toBeGreaterThanOrEqual(floor);
+      }
     }
+    // One filled blue action in the pair (DESIGN.md, Must follow 3).
+    expect(declared(CONTROL_CLASSES.approve, "background")).toBe("var(--blue-button)");
+    expect(declared(CONTROL_CLASSES.deny, "background")).toBe("var(--surface)");
   });
 
   it("keeps the view model free of server-only imports", () => {

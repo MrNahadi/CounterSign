@@ -3,7 +3,7 @@
 import { Play, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { button, DESCRIPTION, FIELD_ERROR, ICON, STROKE } from "../src/controls";
+import { button, CARD_TITLE, FIELD_ERROR, STROKE, SUPPORT } from "../src/controls";
 import {
   launchScenario,
   type ResetSentence,
@@ -16,7 +16,7 @@ import { Card, CardHeading, Notice, Spinner } from "./ui";
 
 // The start page's two actions (ADR 0043): a scenario card that starts a run and opens it in the
 // inbox, and the demo reset behind a confirm dialog. Both talk only to the console's own routes.
-// Built from Graphite's Card, Button, Dialog, Notice and Spinner specs.
+// Built from Meniscus's Card, Button and Dialog.
 
 export function ScenarioCard({ card }: { card: ScenarioCardView }) {
   const router = useRouter();
@@ -40,11 +40,11 @@ export function ScenarioCard({ card }: { card: ScenarioCardView }) {
   }
 
   return (
-    <Card as="article" aria-labelledby={`${id}-title`}>
+    <Card as="article" className="h-full" aria-labelledby={`${id}-title`}>
       <CardHeading as="h3" id={`${id}-title`} title={card.title} description={card.line} />
-      <p className={DESCRIPTION}>{card.lookFor}</p>
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-3">
+      <p>{card.lookFor}</p>
+      <div className="mt-auto flex flex-col gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5">
           {card.buttons.map((choice) => (
             <button
               key={choice.mode}
@@ -53,12 +53,12 @@ export function ScenarioCard({ card }: { card: ScenarioCardView }) {
               disabled={pending !== null}
               aria-busy={pending === choice.mode ? true : undefined}
               aria-describedby={error !== null ? `${id}-error` : undefined}
-              className={button(choice.variant, "md", { icon: "leading" })}
+              className={button(choice.variant === "primary" ? "primary" : "plain")}
             >
               {pending === choice.mode ? (
-                <Spinner size={ICON.md} />
+                <Spinner />
               ) : (
-                <Play size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
+                <Play strokeWidth={STROKE} aria-hidden="true" />
               )}
               {choice.label}
             </button>
@@ -94,16 +94,17 @@ export function ResetDemo() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-5">
+    <Card as="section" aria-labelledby={`${id}-reset`}>
+      <CardHeading id={`${id}-reset`} title={COPY.heading} description={COPY.line} />
       <button
         type="button"
         onClick={() => {
           setResult(null);
           dialog.current?.showModal();
         }}
-        className={button("danger-subtle", "md", { icon: "leading" })}
+        className={`${button("danger")} self-start`}
       >
-        <RotateCcw size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
+        <RotateCcw strokeWidth={STROKE} aria-hidden="true" />
         {COPY.button}
       </button>
       {result !== null ? <Notice tone={result.tone}>{result.sentence}</Notice> : null}
@@ -115,27 +116,22 @@ export function ResetDemo() {
         onCancel={(event) => {
           if (pending) event.preventDefault();
         }}
-        className="mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-modal p-7 text-primary-foreground shadow-xl backdrop:bg-overlay sm:m-auto sm:w-md sm:max-w-[calc(100vw-32px)] sm:rounded-3xl"
+        className="mn-dialog"
       >
-        <div
-          aria-hidden="true"
-          className="mx-auto -mt-4 mb-4 h-1 w-8 rounded-full bg-border-strong sm:hidden"
-        />
-        <div className="flex flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <h2 id={`${id}-title`} className="text-heading-6 font-semibold tracking-heading">
-              {COPY.dialogTitle}
-            </h2>
-            <p id={`${id}-desc`} className={`${DESCRIPTION} leading-code-sm`}>
-              {COPY.dialogDescription}
-            </p>
-          </header>
-          <footer className="flex justify-end gap-2">
+        <div aria-hidden="true" className="cs-grab" />
+        <div className="mn-dialog__in">
+          <h2 id={`${id}-title`} className={CARD_TITLE}>
+            {COPY.dialogTitle}
+          </h2>
+          <p id={`${id}-desc`} className={`mt-1.5 ${SUPPORT}`}>
+            {COPY.dialogDescription}
+          </p>
+          <div className="mn-dialog__end">
             <button
               type="button"
               disabled={pending}
               onClick={() => dialog.current?.close()}
-              className={button("secondary", "lg")}
+              className={button("quiet")}
             >
               {COPY.cancel}
             </button>
@@ -144,18 +140,14 @@ export function ResetDemo() {
               onClick={confirm}
               disabled={pending}
               aria-busy={pending ? true : undefined}
-              className={button("danger", "lg", { icon: "leading" })}
+              className={button("danger")}
             >
-              {pending ? (
-                <Spinner size={ICON.lg} />
-              ) : (
-                <RotateCcw size={ICON.lg} strokeWidth={STROKE(ICON.lg)} aria-hidden="true" />
-              )}
+              {pending ? <Spinner /> : <RotateCcw strokeWidth={STROKE} aria-hidden="true" />}
               {pending ? COPY.pending : COPY.confirm}
             </button>
-          </footer>
+          </div>
         </div>
       </dialog>
-    </div>
+    </Card>
   );
 }

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>SettingRow preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo'},h(M.Card,{title:'Export',style:{width:460,maxWidth:'100%'}},h('div',{style:{marginTop:8}},h(M.SettingRow,{label:'Paper size'},h('span',{style:{display:'block',width:110}},h(M.Select,{label:'Paper size',hideLabel:true,options:['A0','A1','A2','A3','A4'],defaultValue:'A3'}))),h(M.SettingRow,{label:'Copies'},h(M.Stepper,{label:'Copies',defaultValue:1,min:1})),h(M.SettingRow,{label:'Include the title block',note:'Adds the drawing number and revision'},h(M.Switch,{label:'Include the title block',defaultChecked:true})))))
+  );
+</script>
+</body>
+</html>

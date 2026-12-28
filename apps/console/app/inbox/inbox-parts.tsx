@@ -1,6 +1,6 @@
-import { type LucideIcon, Mail, MessageCircle, ShieldOff } from "lucide-react";
+import { Inbox, type LucideIcon, Mail, MessageCircle, ShieldOff } from "lucide-react";
 import Link from "next/link";
-import { CARD_TITLE, DESCRIPTION, HELP, LINK, MONO } from "../../src/controls";
+import { CARD_TITLE, ID, LINK, STACK, STROKE, SUPPORT } from "../../src/controls";
 import {
   type MessageView,
   NO_CHECKS,
@@ -10,14 +10,14 @@ import {
   type ThreadView,
   type ToolRow,
 } from "../../src/inbox-view";
-import { Badge, Card, Code, Notice, Working } from "../ui";
+import { Card, CardHeading, Code, Empty, Notice, Tag, Working } from "../ui";
 
-// The inbox's pieces, built from Graphite's Badge, Card, inline code and Spinner specs.
+// The inbox's pieces, built from Meniscus's Card, ListRow and Tag.
 
 const StatusBadgeView = ({ status }: { status: StatusBadge }) => (
-  <Badge tone={status.tone} live={status.live}>
+  <Tag tone={status.tone} live={status.live}>
     {status.label}
-  </Badge>
+  </Tag>
 );
 
 const CHANNEL_ICONS: Record<ThreadListItem["channel"], LucideIcon> = {
@@ -28,43 +28,31 @@ const CHANNEL_ICONS: Record<ThreadListItem["channel"], LucideIcon> = {
 export function ThreadList({ items }: { items: ThreadListItem[] }) {
   if (items.length === 0) {
     return (
-      <p className={DESCRIPTION}>No messages yet. Simulated customer messages will appear here.</p>
+      <Card>
+        <Empty icon={Inbox}>No messages yet. Simulated customer messages will appear here.</Empty>
+      </Card>
     );
   }
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul data-meniscus="rows" className="cs-rows">
       {items.map((item) => {
         const Icon = CHANNEL_ICONS[item.channel];
         return (
           <li key={item.id}>
-            <Link
-              href={item.href}
-              aria-current={item.selected ? "true" : undefined}
-              className={`flex gap-3 rounded-xl px-3 py-3 motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-out ${
-                item.selected ? "bg-brand-subtle" : "hover:bg-transparent-hover"
-              }`}
-            >
-              <Icon
-                size={16}
-                strokeWidth={1.5}
-                className="mt-0.5 shrink-0 text-secondary-foreground"
-                aria-label={item.channelLabel}
-              />
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-baseline gap-2">
-                  <span className="min-w-0 flex-1 truncate text-body-sm font-semimedium text-primary-foreground">
-                    {item.sender}
-                  </span>
-                  <span className="shrink-0 text-caption-lg text-tertiary-foreground tabular-nums">
-                    {item.time}
-                  </span>
-                </span>
-                <span className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate text-body-sm text-secondary-foreground">
-                    {item.title}
-                  </span>
-                  <StatusBadgeView status={item.status} />
-                </span>
+            <Link href={item.href} aria-current={item.selected ? "true" : undefined}>
+              <span className="flex items-center gap-2">
+                <Icon
+                  size={15}
+                  strokeWidth={STROKE}
+                  className="flex-none opacity-70"
+                  aria-label={item.channelLabel}
+                />
+                <span className="min-w-0 flex-1 truncate font-control">{item.sender}</span>
+                <span className="cs-sub flex-none tabular-nums">{item.time}</span>
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="cs-sub min-w-0 flex-1 truncate">{item.title}</span>
+                <StatusBadgeView status={item.status} />
               </span>
             </Link>
           </li>
@@ -76,27 +64,20 @@ export function ThreadList({ items }: { items: ThreadListItem[] }) {
 
 function Message({ message }: { message: MessageView }) {
   return (
-    <Card as="article" variant="fill" gap="tight">
-      <header className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 truncate text-body-sm font-medium">{message.sender}</span>
-        <span className="shrink-0 text-caption-lg text-tertiary-foreground tabular-nums">
-          {message.time}
-        </span>
-      </header>
-      {message.subject ? (
-        <p className="text-body-sm font-medium text-secondary-foreground">{message.subject}</p>
-      ) : null}
-      <p className="whitespace-pre-wrap break-words text-body-sm">{message.body}</p>
+    <Card as="article">
+      <CardHeading
+        as="h3"
+        title={message.subject || message.sender}
+        description={message.subject ? message.sender : undefined}
+        end={<span className={`flex-none tabular-nums ${SUPPORT}`}>{message.time}</span>}
+      />
+      <p className="max-w-(--layout-reading) whitespace-pre-wrap break-words">{message.body}</p>
       {message.photos.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           {message.photos.map((photo) => (
             <a key={photo.src} href={photo.src} target="_blank" rel="noreferrer">
               {/* biome-ignore lint/performance/noImgElement: photos come from Resolve through our own route, at their own size */}
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                className="size-24 rounded-xl object-cover shadow-border"
-              />
+              <img src={photo.src} alt={photo.alt} className="size-24 rounded-cell object-cover" />
             </a>
           ))}
         </div>
@@ -106,52 +87,54 @@ function Message({ message }: { message: MessageView }) {
 }
 
 function ToolCall({ row }: { row: ToolRow }) {
+  const paypal =
+    row.decision === null
+      ? []
+      : [
+          { label: "PayPal refund", id: row.refundId },
+          { label: "PayPal invoice", id: row.invoiceId },
+        ];
   return (
-    <li className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Code>{row.name}</Code>
-        {row.args.map((arg) => (
-          <span key={arg.label} className="text-body-sm text-secondary-foreground">
-            {arg.label} <span className={`${MONO} text-primary-foreground`}>{arg.value}</span>
-          </span>
-        ))}
+    <li className="cs-rule flex flex-col gap-2 py-3.5 last:pb-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <Code>{row.name}</Code>
+          {row.args.map((arg) => (
+            <span key={arg.label} className={SUPPORT}>
+              {arg.label} <span className={`text-ink ${ID}`}>{arg.value}</span>
+            </span>
+          ))}
+        </div>
+        {row.decision ? <Tag tone={row.decision.tone}>{row.decision.label}</Tag> : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {row.decision ? (
-          <Badge tone={row.decision.tone}>{row.decision.label}</Badge>
-        ) : (
-          <span className="text-body-sm text-secondary-foreground">{row.result}</span>
-        )}
-        {row.noChecks ? (
-          <Badge tone="warning">
-            <ShieldOff size={12} strokeWidth={1.5} aria-hidden="true" />
+      {row.decision ? null : <p className={SUPPORT}>{row.result}</p>}
+      {row.noChecks ? (
+        <span>
+          <Tag tone="warning" icon={ShieldOff}>
             {NO_CHECKS}
-          </Badge>
-        ) : null}
-      </div>
+          </Tag>
+        </span>
+      ) : null}
       {row.decision && row.decision.reasons.length > 0 ? (
         <ul className="flex flex-col gap-1">
           {row.decision.reasons.map((reason) => (
-            <li key={reason.code} className="text-body-sm text-secondary-foreground">
+            <li key={reason.code}>
               {reason.words} <Code>{reason.code}</Code>
             </li>
           ))}
         </ul>
       ) : null}
+      {paypal.map(({ label, id }) =>
+        id !== null ? (
+          <p key={label} className={SUPPORT}>
+            {label} <Code>{id}</Code>
+          </p>
+        ) : null,
+      )}
       {row.decisionHref !== null ? (
-        <Link href={row.decisionHref} className={`${LINK} self-start text-body-sm`}>
+        <Link href={row.decisionHref} className={`self-start ${LINK}`}>
           Claims vs records
         </Link>
-      ) : null}
-      {row.refundId !== null && row.decision !== null ? (
-        <p className="text-body-sm text-secondary-foreground">
-          PayPal refund <Code>{row.refundId}</Code>
-        </p>
-      ) : null}
-      {row.invoiceId !== null && row.decision !== null ? (
-        <p className="text-body-sm text-secondary-foreground">
-          PayPal invoice <Code>{row.invoiceId}</Code>
-        </p>
       ) : null}
     </li>
   );
@@ -160,41 +143,42 @@ function ToolCall({ row }: { row: ToolRow }) {
 function Run({ run }: { run: RunView }) {
   const meta = [run.modeLabel, run.model, run.duration].filter((part) => part !== null);
   return (
-    <section aria-label="Resolve's run" className="flex flex-col gap-6">
-      {run.reply !== null ? (
-        <Card as="article">
-          <header className="text-body-sm font-medium">Resolve</header>
-          <p className="whitespace-pre-wrap break-words text-body-sm">{run.reply}</p>
-        </Card>
-      ) : null}
-      {run.outcome !== null ? <Notice>{run.outcome}</Notice> : null}
-      {run.working ? <Working label="Resolve is working on this message." /> : null}
-      <Card variant="fill">
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h3 className={CARD_TITLE}>What Resolve did</h3>
-          <StatusBadgeView status={run.status} />
-          <span className={`${HELP} tabular-nums`}>{meta.join(" · ")}</span>
-        </header>
+    <section aria-label="Resolve's run" className={STACK}>
+      <Card>
+        <CardHeading
+          as="h3"
+          title="What Resolve did"
+          description={<span className="tabular-nums">{meta.join(" · ")}</span>}
+          end={<StatusBadgeView status={run.status} />}
+        />
         {run.toolRows.length === 0 ? (
-          <p className={DESCRIPTION}>No tool calls.</p>
+          <p className={SUPPORT}>No tool calls.</p>
         ) : (
-          <ul className="divide-y divide-border-subtle">
+          <ul className="flex flex-col">
             {run.toolRows.map((row) => (
               <ToolCall key={row.id} row={row} />
             ))}
           </ul>
         )}
       </Card>
+      {run.outcome !== null ? <Notice>{run.outcome}</Notice> : null}
+      {run.working ? <Working label="Resolve is working on this message." /> : null}
+      {run.reply !== null ? (
+        <Card as="article">
+          <CardHeading as="h3" title="Resolve" />
+          <p className="max-w-(--layout-reading) whitespace-pre-wrap break-words">{run.reply}</p>
+        </Card>
+      ) : null}
     </section>
   );
 }
 
 export function ThreadDetail({ view }: { view: ThreadView }) {
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
+    <div className={STACK}>
+      <header className="px-1 pt-1 pb-1.5">
         <h2 className={CARD_TITLE}>{view.title}</h2>
-        <p className={DESCRIPTION}>
+        <p className={SUPPORT}>
           {view.sender} · {view.channelLabel} · Simulated
         </p>
       </header>

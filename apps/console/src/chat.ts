@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type ComposerPhoto, messageRequest, sendMessage } from "./composer";
-import { button, INPUT, INPUT_HEIGHT } from "./controls";
+import { button } from "./controls";
 import { RESOLVE_UNREACHABLE } from "./resolve-routes";
 import {
   type MessageRequest,
@@ -26,18 +26,14 @@ export const CHAT_STORAGE_KEY = "countersign-resolve-chat";
 const THREADS_PATH = "/api/resolve/threads";
 const ATTACHMENTS_PATH = "/api/resolve/attachments";
 
-// The chat's touch controls (DESIGN.md: hit targets of 28px or more, 44px for the primary action
-// on touch layouts), built from the shared recipes. A test holds the sizes to that.
-const FOCUS =
-  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-brand-border-focus";
+// The chat's controls, from the shared recipes. A customer opens it on a phone, so the page forces
+// Meniscus's touch sizes and each of these is 44px. A test holds them to that.
 export const CHAT_CONTROLS = {
-  send: `${button("primary", "xl", { icon: "only" })} ${FOCUS}`,
-  attach: `${button("transparent", "xl", { icon: "only" })} ${FOCUS}`,
-  message: `${INPUT} ${INPUT_HEIGHT.touch} flex-1 ${FOCUS}`,
-  email: `${INPUT} ${INPUT_HEIGHT.touch} ${FOCUS}`,
-  start: `${button("primary", "xl")} ${FOCUS}`,
-  removePhoto: `${button("transparent", "sm", { icon: "only" })} ${FOCUS}`,
-  startOver: `${button("transparent", "sm")} ${FOCUS}`,
+  send: button("primary", "icon"),
+  attach: button("bare", "icon"),
+  start: button("primary"),
+  removePhoto: button("bare", "icon"),
+  startOver: button("bare"),
 } as const;
 
 export type ChatForm = {

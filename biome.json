@@ -9,7 +9,9 @@
     "includes": [
       "**",
       "!Graphite Design",
-      "!packages/graphite/graphite-tokens.css",
+      "!Meniscus Design",
+      "!packages/meniscus/css/tokens.css",
+      "!packages/meniscus/css/meniscus.css",
       "!.claude",
       "!.agents",
       "!**/.next",

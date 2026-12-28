@@ -1,0 +1,149 @@
+/* Meniscus for Tailwind v4. Every utility maps to a Meniscus token of the same name, and
+   Tailwind's own palette and scales are removed (docs/adr/0048).
+
+   Layers, weakest first: the kit's tokens and our dark set, Tailwind's base, the kit's component
+   styles, ours on top of them, then utilities. So a utility on an element always wins over the
+   kit's class for it, and css/tokens.css and css/meniscus.css never need an edit. */
+@import "./css/tokens.css" layer(base);
+@import "./css/theme.css" layer(base);
+@import "./css/meniscus.css" layer(components);
+@import "./css/app.css" layer(components);
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+
+  /* DESIGN.md, Desktop layout: the widths where a window rearranges. Media queries can't read CSS
+     variables, so these are literals: the icon rail, the full sidebar and the details panel. */
+  --breakpoint-rail: 40rem;
+  --breakpoint-side: 56.25rem;
+  --breakpoint-panel: 68.75rem;
+}
+
+/* Space, sizes, layout widths and durations aren't registered. Use them through Tailwind's
+   (--token) shorthand, such as max-w-(--layout-reading) or gap-(--mn-gap). */
+@theme inline {
+  /* The kit's colours */
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-well: var(--well);
+  --color-well-soft: var(--well-soft);
+  --color-quiet: var(--quiet);
+  --color-quiet-hover: var(--quiet-hover);
+  --color-switch-off: var(--switch-off);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-well: var(--ink-on-well);
+  --color-blue: var(--blue);
+  --color-blue-button: var(--blue-button);
+  --color-blue-button-hover: var(--blue-button-hover);
+  --color-blue-bright: var(--blue-bright);
+  --color-blue-text: var(--blue-text);
+  --color-blue-tint: var(--blue-tint);
+  --color-green: var(--green);
+  --color-green-text: var(--green-text);
+  --color-green-tint: var(--green-tint);
+  --color-orange: var(--orange);
+  --color-red: var(--red);
+  --color-red-badge: var(--red-badge);
+  --color-red-text: var(--red-text);
+  --color-on-fill: var(--on-fill);
+  --color-focus: var(--focus);
+  --color-hairline: var(--hairline);
+  --color-bar-fill: var(--bar-fill);
+  --color-night-top: var(--night-top);
+  --color-night-ground: var(--night-ground);
+  --color-night-panel-top: var(--night-panel-top);
+  --color-night-panel: var(--night-panel);
+  --color-night-rim: var(--night-rim);
+  --color-night-island: var(--night-island);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-night-track: var(--night-track);
+  --color-night-cyan: var(--night-cyan);
+  --color-night-amber: var(--night-amber);
+  --color-night-sun: var(--night-sun);
+  --color-avatar-coral-top: var(--avatar-coral-top);
+  --color-avatar-coral-end: var(--avatar-coral-end);
+  --color-avatar-blue-top: var(--avatar-blue-top);
+  --color-avatar-blue-end: var(--avatar-blue-end);
+  --color-avatar-violet-top: var(--avatar-violet-top);
+  --color-avatar-violet-end: var(--avatar-violet-end);
+  --color-avatar-teal-top: var(--avatar-teal-top);
+  --color-avatar-teal-end: var(--avatar-teal-end);
+  --color-avatar-amber-top: var(--avatar-amber-top);
+  --color-avatar-amber-end: var(--avatar-amber-end);
+  --color-avatar-pink-top: var(--avatar-pink-top);
+  --color-avatar-pink-end: var(--avatar-pink-end);
+  --color-glass-fill: var(--glass-fill);
+  --color-glass-moving: var(--glass-moving);
+
+  /* Ours, from css/theme.css */
+  --color-orange-tint: var(--orange-tint);
+  --color-orange-text: var(--orange-text);
+  --color-red-tint: var(--red-tint);
+  --color-thumb: var(--thumb);
+  --color-knob: var(--knob);
+  --color-glass-pill: var(--glass-pill);
+  --color-glass-hover: var(--glass-hover);
+  --color-scrim: var(--scrim);
+  --color-check-line: var(--check-line);
+  --color-qr-paper: var(--qr-paper);
+  --color-qr-ink: var(--qr-ink);
+
+  --radius-tile: var(--radius-tile);
+  --radius-cell: var(--radius-cell);
+  --radius-menu-desktop: var(--radius-menu-desktop);
+  --radius-card-desktop: var(--radius-card-desktop);
+  --radius-card: var(--radius-card);
+  --radius-picture: var(--radius-picture);
+  --radius-widget: var(--radius-widget);
+  --radius-hero: var(--radius-hero);
+  --radius-full: var(--radius-full);
+
+  --shadow-control: var(--shadow-control);
+  --shadow-card: var(--shadow-card);
+  --shadow-thumb: var(--shadow-thumb);
+  --shadow-button: var(--shadow-button);
+  --shadow-glow-blue: var(--shadow-glow-blue);
+  --shadow-glow-green: var(--shadow-glow-green);
+  --shadow-glow-orange: var(--shadow-glow-orange);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-clear: var(--shadow-clear);
+  --shadow-night: var(--shadow-night);
+
+  --ease-spring-control: var(--spring-control);
+  --ease-spring-island: var(--spring-island);
+  --ease-spring-panel: var(--spring-panel);
+
+  --font-sans: var(--font-sans);
+  --font-code: var(--font-code);
+
+  /* Text sizes follow the pointer: 14, 13 and 16 with a mouse, 15, 14 and 18 with a finger. */
+  --text-body: var(--mn-text);
+  --text-body--line-height: 1.45;
+  --text-support: var(--mn-sub);
+  --text-support--line-height: 1.42;
+  --text-title: var(--mn-title);
+  --text-title--line-height: 1.35;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-control: 550;
+  --font-weight-semibold: 600;
+}

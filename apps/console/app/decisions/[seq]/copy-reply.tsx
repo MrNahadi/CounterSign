@@ -2,10 +2,10 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
-import { button, ICON, STROKE } from "../../../src/controls";
+import { Button } from "../../ui";
 
-// The suggested reply's copy button (Graphite Button, secondary, with the CodeCard's confirm: the
-// icon swaps to a check for 2 seconds).
+// The suggested reply's copy button (Meniscus Button, plain): the icon swaps to a check
+// for 2 seconds.
 
 export function CopyReply({ text, label, done }: { text: string; label: string; done: string }) {
   const [copied, setCopied] = useState(false);
@@ -25,17 +25,8 @@ export function CopyReply({ text, label, done }: { text: string; label: string; 
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className={`${button("secondary", "md", { icon: "leading" })} self-start`}
-    >
-      {copied ? (
-        <Check size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-      ) : (
-        <Copy size={ICON.md} strokeWidth={STROKE(ICON.md)} aria-hidden="true" />
-      )}
+    <Button icon={copied ? Check : Copy} onClick={copy} className="self-start">
       <span aria-live="polite">{copied ? done : label}</span>
-    </button>
+    </Button>
   );
 }

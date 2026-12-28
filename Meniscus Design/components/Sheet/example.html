@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="../../css/tokens.css"><link rel="stylesheet" href="../../css/meniscus.css"><script src="../../js/react.js"></script><script src="../../js/react-dom.js"></script><script src="../../js/meniscus.js"></script><title>Sheet preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var M = window.Meniscus, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    h('div',{className:'mn-demo',style:{maxWidth:470}}, h(M.Sheet,{title:'Share project',note:'Invite people to work on this with you'}, h('div',{style:{display:'flex',gap:12,alignItems:'center',margin:'18px 0 16px'}}, h('div',{style:{flex:1}},h(M.Field,{label:'Email',type:'email',style:{}})), h(M.Button,{variant:'primary'},'Invite')), ['Ada Kimani','Ben Otieno'].map(function(n,i){return h('div',{key:n,style:{display:'flex',alignItems:'center',gap:12,height:52}}, h(M.Avatar,{name:n,tone:i?'blue':'coral'}), h('span',{style:{flex:1,fontWeight:550}},n), h('span',{className:'mn-muted'},i?'Can edit':'Owner'))})))
+  );
+</script>
+</body>
+</html>

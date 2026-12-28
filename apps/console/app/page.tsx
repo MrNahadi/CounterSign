@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { approverKeyFromHeader } from "../src/approval-routes";
-import { CARD_GAP, DESCRIPTION, LINK, STACK } from "../src/controls";
+import { CARD_TITLE, LINK, SPLIT, SUPPORT } from "../src/controls";
 import { approvalsUrl, pairedApprovalsUrl, qrView, requestOrigin } from "../src/qr-view";
 import { inboxAccess } from "../src/resolve-routes";
 import { SCENARIO_CARDS, START_COPY, storefrontLink } from "../src/start-view";
@@ -11,7 +11,7 @@ import { ConsoleShell } from "./console-shell";
 import { OpenOnPhone } from "./open-on-phone";
 import { SignIn } from "./sign-in";
 import { ResetDemo, ScenarioCard } from "./start-parts";
-import { Card, Notice, Page, PageHeader, Section, Sections } from "./ui";
+import { Card, Notice, Page, Section, Sections } from "./ui";
 
 // The start page (ADR 0043): the judge's guide for everyone, then, once the gate takes the key,
 // the scenarios, the phone code and the demo reset. The key is checked on the server at each
@@ -20,39 +20,47 @@ import { Card, Notice, Page, PageHeader, Section, Sections } from "./ui";
 export const metadata: Metadata = { title: START_COPY.title };
 export const dynamic = "force-dynamic";
 
-const TERM = "text-body-sm font-medium text-primary-foreground";
-
 function Guide() {
   const storefront = storefrontLink(process.env);
   return (
-    <Section title={START_COPY.stepsHeading}>
-      <div className={STACK}>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 text-body-base text-primary-foreground marker:text-secondary-foreground">
-          {START_COPY.steps.map((step) => (
-            <li key={step}>{step}</li>
+    <div className={SPLIT}>
+      <Card as="section" aria-labelledby="steps-heading">
+        <h2 id="steps-heading" className={CARD_TITLE}>
+          {START_COPY.stepsHeading}
+        </h2>
+        <ol className="flex flex-col gap-3.5">
+          {START_COPY.steps.map((step, i) => (
+            <li key={step} className="flex items-start gap-3">
+              <span aria-hidden="true" className="mn-steps__n flex-none tabular-nums">
+                {i + 1}
+              </span>
+              <span className="max-w-(--layout-reading) pt-px">{step}</span>
+            </li>
           ))}
         </ol>
-        <Card variant="fill">
-          <dl className={`flex flex-col ${CARD_GAP.default}`}>
+      </Card>
+      <aside aria-label="What this demo is made of">
+        <Card>
+          <dl className="flex flex-col gap-3.5">
             {[START_COPY.real, START_COPY.simulated].map((item) => (
-              <div key={item.label} className="flex flex-col gap-1">
-                <dt className={TERM}>{item.label}</dt>
-                <dd className={DESCRIPTION}>{item.text}</dd>
+              <div key={item.label}>
+                <dt className="font-semibold">{item.label}</dt>
+                <dd className={`mt-0.5 ${SUPPORT}`}>{item.text}</dd>
               </div>
             ))}
           </dl>
+          {storefront !== null ? (
+            <p className={`cs-rule pt-3.5 ${SUPPORT}`}>
+              {START_COPY.storefront.before}
+              <a href={storefront} className={LINK}>
+                {START_COPY.storefront.link}
+              </a>
+              {START_COPY.storefront.after}
+            </p>
+          ) : null}
         </Card>
-        {storefront !== null ? (
-          <p className={DESCRIPTION}>
-            {START_COPY.storefront.before}
-            <a href={storefront} className={LINK}>
-              {START_COPY.storefront.link}
-            </a>
-            {START_COPY.storefront.after}
-          </p>
-        ) : null}
-      </div>
-    </Section>
+      </aside>
+    </div>
   );
 }
 
@@ -91,24 +99,23 @@ export default async function StartPage() {
     rest = (
       <>
         <Section id="scenarios" title={START_COPY.scenariosHeading}>
-          <div className={STACK}>
+          <div className="grid grid-cols-1 gap-(--mn-gap) panel:grid-cols-3">
             {SCENARIO_CARDS.map((card) => (
               <ScenarioCard key={card.id} card={card} />
             ))}
           </div>
         </Section>
-        {qr !== null ? <OpenOnPhone qr={qr} /> : null}
-        <Section id="reset" title={START_COPY.reset.heading} description={START_COPY.reset.line}>
+        <div className="grid grid-cols-1 items-start gap-(--mn-gap) side:grid-cols-2">
+          {qr !== null ? <OpenOnPhone qr={qr} /> : null}
           <ResetDemo />
-        </Section>
+        </div>
       </>
     );
   }
 
   return (
     <ConsoleShell>
-      <Page width="form">
-        <PageHeader title={START_COPY.heading} description={START_COPY.line} />
+      <Page title={START_COPY.heading} description={START_COPY.line}>
         <Sections>
           <Notice>{START_COPY.hosting}</Notice>
           <Guide />

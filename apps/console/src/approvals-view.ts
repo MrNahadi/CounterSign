@@ -8,7 +8,7 @@ import {
   type RecentSummary,
 } from "./approval-schemas";
 import type { ClaimPair } from "./audit-schemas";
-import { button, INPUT_HEIGHT, INPUT_MONO } from "./controls";
+import { button } from "./controls";
 import { payoutStatusInline } from "./payout-words";
 import { formatTime } from "./time";
 
@@ -505,16 +505,15 @@ function refusalText(error: NonNullable<AnswerResult["execution"]>["error"]): st
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
-// --- Controls (Graphite Button and Input specs) ---------------------------------------------
+// --- Controls (Meniscus Button) --------------------------------------------------------------
 
-/** Approve, Deny and Sign in are 44px (ADR 0045, brief §11); every other control is at least 28px. */
+/** Approve, Deny and Sign in are 44px at every size (ADR 0048, brief §11); the rest follow the pointer. */
 export const CONTROL_CLASSES = {
-  approve: `${button("primary", "xl", { icon: "leading" })} flex-1`,
-  deny: `${button("secondary", "xl", { icon: "leading" })} flex-1`,
-  signIn: `${button("primary", "xl", { icon: "leading" })} w-full`,
-  signOut: button("transparent", "md", { icon: "leading" }),
-  download: button("secondary", "md", { icon: "leading" }),
-  keyInput: `${INPUT_MONO} ${INPUT_HEIGHT.default}`,
+  approve: `${button("primary", "answer")} flex-1`,
+  deny: `${button("plain", "answer")} flex-1`,
+  signIn: `${button("primary", "answer")} w-full`,
+  signOut: button("bare", "compact"),
+  download: button("plain", "compact"),
 } as const;
 
 // --- Calls from the page (through the console's own routes) ----------------------------------
